@@ -7,8 +7,11 @@ from veos_mcp.runtime import create_command_result_response_error, create_comman
 
 @mcp.tool(
     name="veos_extension_import",
-    title="Import VEOS extension or HSIL participant",
-    description="Imports a VEOS extension (VEOS CoSim, Qemu) or HSIL configuration into an osa file.",
+    title="Import VEOS extension",
+    description=(
+        "Imports a VEOS extension (VEOS CoSim, Qemu) or HSIL CoSim into an OSA file. "
+        "For standard HSIL JSON, use veos_import_hsil_config."
+    ),
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=False,
@@ -78,8 +81,7 @@ def veos_get_qemu_docs() -> CallToolResult:
 @mcp.tool(
     name="veos_get_hsil_docs",
     title="Get VEOS HSIL CoSim documentation",
-    description="Returns HSIL CoSim interface documentation. HSIL instances are imported from JSON as part of a veos_extension_import. "
-    "This tool returns the JSON schema files and the link to the GitHub documentation",
+    description=("Returns the installed HSIL configuration schema path and concise guidance on the standard JSON structure."),
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -90,9 +92,43 @@ def veos_get_qemu_docs() -> CallToolResult:
 def veos_get_hsil_docs() -> CallToolResult:
     cli = get_cli()
 
-    hsil_schema_path = f"{cli.get_installation().schema_path / 'hsil-simulation-configuration.schema'}"
+    hsil_schema_path = f"{cli.get_installation().schema_path / 'hsil-simulation-configuration.schema.json'}"
 
     # Other links might be needed: https://github.com/dspace-group/hsil-lib
-    response = TextContent(text=f"{hsil_schema_path}")
+    response = TextContent(
+        text=(
+            f"HSIL configuration schema: {hsil_schema_path}\n\n"
+            "Standard HSIL JSON guidance:\n"
+            "- Include `$hsil-simulation-configuration-version` and `communication`.\n"
+            "- Omit the top-level `Type` property.\n"
+            "- Use a signal's `ElementPath` or a bus's `ShortElementPath` as its `accessPoint`.\n"
+            "- Put model outputs in `published` groups and model inputs in `subscribed` groups."
+        )
+    )
 
     return CallToolResult(is_error=False, content=[response])
+
+
+@mcp.tool(
+    name="veos_import_hsil_config",
+    title="Import an HSIL configuration into an existing OSA",
+    description=(
+        "Imports standard HSIL JSON without a top-level `Type` into an existing OSA using the save-only-on-success import path. "
+        "Returns the VEOS CLI result. "
+        "Modifies the OSA in place and may replace an existing same-named extension; copy the OSA first if it must be preserved. "
+        "Does not verify connections or load or start a simulation."
+    ),
+    annotations=ToolAnnotations(
+        read_only_hint=False,
+        destructive_hint=True,
+        idempotent_hint=False,
+        open_world_hint=False,
+    ),
+)
+def veos_import_hsil_config(osa_path: str, hsil_json_path: str) -> CallToolResult:
+    """Import standard HSIL JSON using the VEOS specialized importer."""
+    command_result = get_cli().run_model("import", osa_path, "--path", hsil_json_path, "--save-only-on-success")
+    if not command_result.success:
+        return create_command_result_response_error(command_result, f"Failed to import HSIL configuration into '{osa_path}'.")
+
+    return create_command_result_response_success(command_result)

@@ -69,7 +69,7 @@ def veos_get_simulation_targets() -> CallToolResult:
     name="veos_system_build",
     title="Building an osa file describing the simulation system",
     description="Tool for building/importing models into one simulation system, described as an osa file. See veos_get_build_import_config_schema for any non-default build configuration."
-    "Extensions like CoSim, HSIL or Qemu need to be imported with seperate tool veos_extension_import.",
+    "Import CoSim and Qemu extensions with veos_extension_import; import HSIL configurations with veos_import_hsil_config.",
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=False,
