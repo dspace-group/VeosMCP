@@ -101,7 +101,11 @@ def veos_get_hsil_docs() -> CallToolResult:
             "Standard HSIL JSON guidance:\n"
             "- Include `$hsil-simulation-configuration-version` and `communication`.\n"
             "- Omit the top-level `Type` property.\n"
-            "- Use a signal's `ElementPath` or a bus's `ShortElementPath` as its `accessPoint`.\n"
+            "- Include one `qos` block per topic, not per signal or bus entry.\n"
+            "- Bus `customKey` is optional; when used, it can reflect the bus type (e.g. `CAN`, `ETH`). Signals do not use `customKey`.\n"
+            "- For signal topics, default QoS to `{\"priority\": \"normal\", \"reliability\": \"fast\", \"queueLength\": 1}`.\n"
+            "- For bus topics, default QoS to `{\"priority\": \"normal\", \"reliability\": \"fast\", \"queueLength\": 10}`.\n"
+            "- Get `accessPoint` values from the model: use a signal's `ElementPath` or a bus's `ShortElementPath`.\n"
             "- Put model outputs in `published` groups and model inputs in `subscribed` groups."
         )
     )
