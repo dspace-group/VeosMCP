@@ -9,6 +9,8 @@ from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
 from veos_mcp.models.cli_command_result import CommandResultCode
 from veos_mcp.runtime import (
+    CLI_FAILURE_DESCRIPTION,
+    PERMANENT_ERROR_DESCRIPTION,
     create_command_result_response_error,
     create_command_result_response_success,
     create_error_response,
@@ -42,6 +44,7 @@ def _create_log_temp_file(log_file_name: str) -> tuple[Path, IO[bytes]]:
     title="List all available VEOS log files",
     description=(
         "Lists all available VEOS log files, including both bus log files (pcapng) and simulation log files. "
+        "Log files exist only if bus_log or sim_log was enabled via veos_apply_config before veos_load, and are finalized after veos_stop. "
         "Structured content includes a CommandResultCode value for the execution of the underlying VEOS process: ok, "
         "process_failed, process_start_failed, or process_timed_out. It also includes its exit code, Stdout, and Stderr."
     ),
@@ -66,7 +69,10 @@ def veos_list_all_available_log_files() -> CallToolResult:
     description=(
         "Downloads a specified VEOS log file, which can be either a bus log file (pcapng) or a simulation log file, "
         "to a unique file in the VEOS MCP server's temp directory. Call veos_list_all_available_log_files to get the "
-        "list of available log files first. On success, structured content contains the LogFilePath and SizeBytes."
+        "list of available log files first. On success, structured content contains the LogFilePath and SizeBytes. "
+        + CLI_FAILURE_DESCRIPTION
+        + " "
+        + PERMANENT_ERROR_DESCRIPTION
     ),
     annotations=ToolAnnotations(
         read_only_hint=True,

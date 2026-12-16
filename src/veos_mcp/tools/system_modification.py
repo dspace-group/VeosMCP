@@ -15,7 +15,7 @@ from veos_mcp.runtime import (
     name="veos_get_data_model_schema",
     title="Get general schema file describing the structure of VEOS osa data model and how the JSON modifications work.",
     description=(
-        "Returns the schema file path as a short text. No preconditions. veos_get_full_simulation_system_data_model returns a JSON confirming "
+        "Returns the schema file path as a short text. No preconditions; this tool does not fail. veos_get_full_simulation_system_data_model returns a JSON confirming "
         "/definitions/ExecutableApplication and veos_modify_system expects a JSON confirming definitions/ModifyVerbJsonInput "
         "Each array for the modify JSON can use one of these general command shapes: "
         "-set- changes an existing element; -add- adds communication packages or bus clusters; "
@@ -66,6 +66,7 @@ def veos_modify_system(osa_path: str, modification_json_path: str) -> CallToolRe
     title="Connect signals given a JSON file",
     description=(
         "Adds signal connections that are specified in a list within the JSON file to the given VEOS osa file. "
+        "Preconditions: both files exist and the referenced signals exist in the osa file (see veos_get_all_signals_and_ports). "
         "Example JSON that adds two connections, the signal references are the signal paths:\n"
         "{\n"
         '    "CommunicationPackages": [\n'
@@ -114,6 +115,7 @@ def veos_add_signal_connections(osa_path: str, json_path: str) -> CallToolResult
     title="Disconnect signals given in a JSON file",
     description=(
         "Removes signal connections that are specified in a list within the JSON file from the given VEOS osa file. "
+        "Preconditions: both files exist and the referenced signals exist in the osa file (see veos_get_all_signals_and_ports). "
         "Example JSON that removes two connections, the signal references are the signal paths:\n"
         "{\n"
         '    "SignalConnections": [\n'

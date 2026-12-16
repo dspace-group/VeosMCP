@@ -24,6 +24,11 @@ CLI_RESULT_DESCRIPTION = (
     "Structured content includes a CommandResultCode value for the execution of the underlying VEOS process: ok, "
     "process_failed, process_start_failed, or process_timed_out. It also includes its exit code, Stdout, and Stderr."
 )
+CLI_FAILURE_DESCRIPTION = (
+    "If the underlying VEOS process fails, structured content includes its CommandResultCode (process_failed, "
+    "process_start_failed, or process_timed_out), exit code, Stdout, and Stderr."
+)
+PERMANENT_ERROR_DESCRIPTION = "Other failures return structured content with Type PermanentError and a Message."
 
 mcp = MCPServer(
     name="VEOS MCP Server",

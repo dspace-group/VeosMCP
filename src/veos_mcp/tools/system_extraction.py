@@ -9,6 +9,8 @@ from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
 from veos_mcp.parsers import model_parser as model_inspection_service
 from veos_mcp.runtime import (
+    CLI_FAILURE_DESCRIPTION,
+    PERMANENT_ERROR_DESCRIPTION,
     create_command_result_response_error,
     create_error_response,
     get_cli,
@@ -43,10 +45,12 @@ def _write_json_to_server_temp_file(osa_path: str, data: object) -> Path:
         "bus clusters, signals/bus connections, etc.) as a pretty-printed JSON file. You can get the schema with "
         "the veos_get_data_model_schema. The data model can be very large, "
         "so it is written to a new unique file in the VEOS MCP server's temp directory instead of being returned. "
-        "Read or search the file in parts afterwards. On success, structured content contains the JsonFilePath of the "
+        "Read or search the file in parts afterwards. Precondition: osa_path points to an existing osa file. "
+        "On success, structured content contains the JsonFilePath of the "
         "written file, its SizeBytes, and TopLevelEntries (element counts of the top-level properties) as an overview. "
-        "If the tool call fails, it returns an error message with details about the failure, and if the underlying "
-        "VEOS process failed, its Stdout and Stderr in structured content."
+        + CLI_FAILURE_DESCRIPTION
+        + " "
+        + PERMANENT_ERROR_DESCRIPTION
     ),
     annotations=ToolAnnotations(
         read_only_hint=True,
@@ -100,10 +104,11 @@ def veos_get_full_simulation_system_data_model(osa_path: str) -> CallToolResult:
         "Signals are either output or input ports, and each port has a specific data type. An output port/signal "
         "represents a signal that is produced by a component in the simulation and can be connected to multiple input "
         "ports/signals of other components. Signal paths are structured hierarchically. Interpret the first path "
-        "element as the VPU/model/ECU and the last path element as the signal name. When the tool call is successful, "
-        "it returns the list of signals/ports and their connections in a structured format. If the tool call fails "
-        "(e.g. due to invalid osa file), it returns an error message with details about the failure and the Stdout "
-        "and Stderr of the underlying VEOS process in structured content."
+        "element as the VPU/model/ECU and the last path element as the signal name. Precondition: osa_path points to an "
+        "existing osa file. On success, it returns the list of signals/ports and their connections in a structured format. "
+        + CLI_FAILURE_DESCRIPTION
+        + " "
+        + PERMANENT_ERROR_DESCRIPTION
     ),
     annotations=ToolAnnotations(
         read_only_hint=True,

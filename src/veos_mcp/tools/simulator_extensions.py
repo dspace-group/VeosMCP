@@ -39,7 +39,7 @@ def veos_import_extension(osa_path: str, json_path: str) -> CallToolResult:
     name="veos_get_cosim_docs",
     title="Get VEOS CoSim documentation",
     description="Returns VEOS CoSimulation interface documentation. DsVeosCoSim instances are imported from JSON as part of a veos_import_extension. "
-    "This tool returns the JSON schema files and the link to the GitHub documentation as a short text. No preconditions.",
+    "This tool returns the JSON schema files and the link to the GitHub documentation as a short text. No preconditions; this tool does not fail.",
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -64,7 +64,7 @@ def veos_get_cosim_docs() -> CallToolResult:
     name="veos_get_qemu_docs",
     title="Get VEOS Qemu extension documentation",
     description="Returns VEOS Qemu extension documentation. DsVeosQemu instances are imported from JSON as part of a veos_import_extension. "
-    "This tool returns the JSON schema files as a short text. No preconditions.",
+    "This tool returns the JSON schema files as a short text. No preconditions; this tool does not fail.",
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -88,7 +88,7 @@ def veos_get_qemu_docs() -> CallToolResult:
     title="Get VEOS HSIL CoSim documentation",
     description=(
         "Returns the installed HSIL configuration schema path and concise guidance on the standard JSON structure as a short text, "
-        "for use with veos_import_hsil_config. No preconditions."
+        "for use with veos_import_hsil_config. No preconditions; this tool does not fail."
     ),
     annotations=ToolAnnotations(
         read_only_hint=True,
