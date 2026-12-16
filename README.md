@@ -33,7 +33,7 @@ This setup works on both Windows and Linux, as long as `uv` is installed and dSP
 
    ```shell
    uv sync   # for minimal setup
-   ````
+   ```
    ```shell
    uv sync --extra dev   # for full developer setup
    ```
@@ -103,16 +103,16 @@ If these arguments are not provided, the VEOS MCP server uses the newest install
 ## Key Features
 
 The VEOS MCP server offers various tools to let agents perform typical VEOS tasks.
-The tools cover a full workflow of bulding the simulation system, configuring it, running the VEOS simulation, and validating the simulation result.
+The tools cover a full workflow of building the simulation system, configuring it, running the VEOS simulation, and validating the simulation result.
 
 The following example prompts show how you can interact with the VEOS MCP server:
 
-- `Import `my.fmu` into `my.osa`, and enable XCP over TCP listening on `127.0.0.1:5555`.`
-- `What signals are unconnected in `my.osa`? Do a best effort matching and connnect them.`
-- `In `my.osa`, create the `CoSim` counterpart to `EngineModel.fmu`.`
-- `Import the HSIL configuration from `hsil.json` into `my.osa`.`
-- `Load `my.osa` and run the simulation for 5 seconds.`
-- `Enable bus logging, then check the bus logs for any TCP transmissions.`
+- "Import `my.fmu` into `my.osa`, and enable XCP over TCP listening on `127.0.0.1:5555`."
+- "What signals are unconnected in `my.osa`? Do a best effort matching and connect them."
+- "In `my.osa`, create the `CoSim` counterpart to `EngineModel.fmu`."
+- "Import the HSIL configuration from `hsil.json` into `my.osa`."
+- "Load `my.osa` and run the simulation for 5 seconds."
+- "Enable bus logging, then check the bus logs for any TCP transmissions."
 
 ![VEOS MCP demo](docs/demo.gif)
 
@@ -261,7 +261,7 @@ The following example prompts show how you can interact with the VEOS MCP server
   - Description: Exports the complete data model of the given VEOS osa simulation system to a unique, pretty-printed JSON file in the VEOS MCP server's temp directory. Use `veos_get_data_model_schema` to get the data model schema.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to export.
-  - Result: Structured content includes `JsonFilePath`, `SizeBytes`, and `TopLevelEntries` for the exported data model.
+  - Result: Structured content includes `JsonFilePath` and `SizeBytes` for the exported data model.
   - Read-only: **true**
 
 - **veos_get_all_signals_and_ports**
@@ -310,13 +310,13 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 ## Adding MCP Tools
 
-MCP tools are saved in `src/veos_mcp/tools/` and registered with a shared FastMCP instance that is imported from the `veos_mcp.runtime` module.
+MCP tools are saved in `src/veos_mcp/tools/` and registered with a shared `MCPServer` instance that is imported from the `veos_mcp.runtime` module.
 
 To add an MCP tool, perform the following steps:
 
 1. Add the tool implementation to an existing module in `src/veos_mcp/tools/` or create a new module there.
-2. Register the tool with the shared `FastMCP` instance by using `@mcp.tool(...)`. Provide a clear tool name, title, and description, and use `ToolAnnotations` to describe whether the tool is read-only, destructive, idempotent, or open-world.
-3. Use `get_cli().run_sim(...)` or `get_cli().run_model(...)` to define VEOS CLI operations.
+2. Register the tool with the shared `MCPServer` instance by using `@mcp.tool(...)`. Provide a clear tool name, title, and description, and use `ToolAnnotations` to describe whether the tool is read-only, destructive, idempotent, or open-world.
+3. Use `get_cli().run_sim(...)`, `get_cli().run_model(...)`, `get_cli().run_build(...)`, or `get_cli().run_target(...)` to define VEOS CLI operations.
 4. If you create a new tool module, import it from `src/veos_mcp/tools/__init__.py`:
 
     ```python
