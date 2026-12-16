@@ -11,7 +11,7 @@ from veos_mcp.runtime import create_command_result_response_error, create_comman
     description=("Imports a VEOS extension (VEOS CoSim, Qemu) into an OSA file. For standard HSIL JSON, use veos_import_hsil_config."),
     annotations=ToolAnnotations(
         read_only_hint=False,
-        destructive_hint=False,
+        destructive_hint=True,
         idempotent_hint=False,
         open_world_hint=False,
     ),

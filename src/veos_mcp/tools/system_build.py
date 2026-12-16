@@ -72,8 +72,8 @@ def veos_get_simulation_targets() -> CallToolResult:
     "Extensions like Qemu or CoSim need to be imported seperatly with veos_import_extension; HSIL configurations with veos_import_hsil_config.",
     annotations=ToolAnnotations(
         read_only_hint=False,
-        destructive_hint=False,
-        idempotent_hint=False,
+        destructive_hint=True,
+        idempotent_hint=True,
         open_world_hint=False,
     ),
 )
