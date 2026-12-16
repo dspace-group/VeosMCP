@@ -110,18 +110,9 @@ The following example prompts show how you can interact with the VEOS MCP server
 - `Import `my.fmu` into `my.osa`, and enable XCP over TCP listening on `127.0.0.1:5555`.`
 - `What signals are unconnected in `my.osa`? Do a best effort matching and connnect them.`
 - `In `my.osa`, create the `CoSim` counterpart to `EngineModel.fmu`.`
+- `Import the HSIL configuration from `hsil.json` into `my.osa`.`
 - `Load `my.osa` and run the simulation for 5 seconds.`
 - `Enable bus logging, then check the bus logs for any TCP transmissions.`
-
-### HSIL import
-
-1. Prepare standard HSIL JSON using `veos_get_hsil_docs` for the installed schema and format guidance. Include
-   `$hsil-simulation-configuration-version` and `communication`; omit the top-level `Type`; use signal `ElementPath`
-   and bus `ShortElementPath` values for `accessPoint`; and put outputs/inputs in `published`/`subscribed` groups.
-2. Apply the JSON to an existing OSA with `veos_import_hsil_config`. This performs the HSIL import only; it does not
-   load or start a simulation. See the tool entry for its effects and result details.
-
-After changing server tools or descriptions, restart the MCP server in your client to reload them.
 
 ![VEOS MCP demo](docs/demo.gif)
 
@@ -208,7 +199,7 @@ After changing server tools or descriptions, restart the MCP server in your clie
 
 - **veos_system_build**
   - Title: Building an osa file describing the simulation system
-  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration.
+  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_extension_import` and HSIL configurations with `veos_import_hsil_config`.
   - Parameters:
     - `target_osa_path` (string): Path of the osa simulation system file to create.
     - `models` (array of strings): Paths of the models or containers to build or import.
@@ -224,7 +215,7 @@ After changing server tools or descriptions, restart the MCP server in your clie
 
 - **veos_extension_import**
   - Title: Import VEOS extension
-  - Description: Imports generic VEOS extension configurations such as CoSim or Qemu into an OSA. For standard HSIL JSON without a top-level `Type`, use `veos_import_hsil_config`.
+  - Description: Imports a VEOS CoSim or Qemu extension into an osa file. For HSIL configurations, use `veos_import_hsil_config`.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation system file to update.
     - `json_path` (string): Path to the JSON configuration file describing the extension.
@@ -246,9 +237,19 @@ After changing server tools or descriptions, restart the MCP server in your clie
 
 - **veos_get_hsil_docs**
   - Title: Get VEOS HSIL CoSim documentation
-  - Description: Returns the installed HSIL schema path and JSON guidance, including version/communication fields, omission of top-level `Type`, `accessPoint` paths, and `published`/`subscribed` groups.
+  - Description: Returns the installed HSIL configuration schema file path and guidance on the JSON structure, including per-topic QoS settings, `accessPoint` paths, and `published` and `subscribed` groups.
   - Parameters: None
   - Read-only: **true**
+
+- **veos_import_hsil_config**
+  - Title: Import an HSIL configuration
+  - Description: Imports an HSIL configuration into an existing osa file in place and may replace an extension with the same name. Does not verify connections or load or start a simulation.
+  - Parameters:
+    - `osa_path` (string): Path to the osa simulation system file to update.
+    - `hsil_json_path` (string): Path to the HSIL configuration JSON file without a top-level `Type` property.
+  - Read-only: **false**
+
+  Use `veos_get_hsil_docs` for the schema and JSON format guidance before importing.
 
 </details>
 
@@ -287,16 +288,6 @@ After changing server tools or descriptions, restart the MCP server in your clie
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to modify.
     - `modification_json_path` (string): Path to the JSON file containing the modifications.
-  - Read-only: **false**
-
-- **veos_import_hsil_config**
-  - Title: Import an HSIL configuration into an existing OSA
-  - Description: Imports standard HSIL JSON without a top-level `Type` into an existing OSA using the save-only-on-success import path. Returns the VEOS CLI result.
-    Modifies the OSA in place and may replace the same-named extension. Does not verify connections or load or start a simulation.
-  - Parameters:
-    - `osa_path` (string): Path to the existing OSA to modify.
-    - `hsil_json_path` (string): Path to standard HSIL configuration JSON without a top-level `Type`.
-  - Result: Standard CLI result fields: `Success`, `Code`, `ExitCode`, `Stdout`, and `Stderr`.
   - Read-only: **false**
 
 - **veos_add_signal_connections**

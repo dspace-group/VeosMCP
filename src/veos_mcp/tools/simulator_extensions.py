@@ -8,10 +8,7 @@ from veos_mcp.runtime import create_command_result_response_error, create_comman
 @mcp.tool(
     name="veos_extension_import",
     title="Import VEOS extension",
-    description=(
-        "Imports a VEOS extension (VEOS CoSim, Qemu) or HSIL CoSim into an OSA file. "
-        "For standard HSIL JSON, use veos_import_hsil_config."
-    ),
+    description=("Imports a VEOS extension (VEOS CoSim, Qemu) into an OSA file. For standard HSIL JSON, use veos_import_hsil_config."),
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=False,
@@ -97,15 +94,15 @@ def veos_get_hsil_docs() -> CallToolResult:
     # Other links might be needed: https://github.com/dspace-group/hsil-lib
     response = TextContent(
         text=(
-            f"HSIL configuration schema: {hsil_schema_path}\n\n"
-            "Standard HSIL JSON guidance:\n"
-            "- Include `$hsil-simulation-configuration-version` and `communication`.\n"
-            "- Omit the top-level `Type` property.\n"
-            "- Include one `qos` block per topic, not per signal or bus entry.\n"
-            "- Bus `customKey` is optional; when used, it can reflect the bus type (e.g. `CAN`, `ETH`). Signals do not use `customKey`.\n"
-            "- For signal topics, default QoS to `{\"priority\": \"normal\", \"reliability\": \"fast\", \"queueLength\": 1}`.\n"
-            "- For bus topics, default QoS to `{\"priority\": \"normal\", \"reliability\": \"fast\", \"queueLength\": 10}`.\n"
-            "- Get `accessPoint` values from the model: use a signal's `ElementPath` or a bus's `ShortElementPath`.\n"
+            f"HSIL configuration schema: {hsil_schema_path} "
+            "Standard HSIL JSON guidance: "
+            "- Include `$hsil-simulation-configuration-version` and `communication`. "
+            "- Omit the top-level `Type` property. "
+            "- Include one `qos` block per topic, not per signal or bus entry. "
+            "- Bus `customKey` is optional; when used, it can reflect the bus type (e.g. `CAN`, `ETH`). Signals do not use `customKey`. "
+            '- For signal topics, default QoS to `{"priority": "normal", "reliability": "fast", "queueLength": 1}`. '
+            '- For bus topics, default QoS to `{"priority": "normal", "reliability": "fast", "queueLength": 10}`. '
+            "- Get `accessPoint` values from the model (see veos_get_full_simulation_system_data_model): use a signal's `ElementPath` or a bus's `ShortElementPath`. "
             "- Put model outputs in `published` groups and model inputs in `subscribed` groups."
         )
     )
@@ -115,9 +112,9 @@ def veos_get_hsil_docs() -> CallToolResult:
 
 @mcp.tool(
     name="veos_import_hsil_config",
-    title="Import an HSIL configuration into an existing OSA",
+    title="Import an HSIL configuration",
     description=(
-        "Imports standard HSIL JSON without a top-level `Type` into an existing OSA using the save-only-on-success import path. "
+        "Imports an HSIL configuration JSON file into an OSA file. "
         "Returns the VEOS CLI result. "
         "Modifies the OSA in place and may replace an existing same-named extension; copy the OSA first if it must be preserved. "
         "Does not verify connections or load or start a simulation."
@@ -131,7 +128,7 @@ def veos_get_hsil_docs() -> CallToolResult:
 )
 def veos_import_hsil_config(osa_path: str, hsil_json_path: str) -> CallToolResult:
     """Import standard HSIL JSON using the VEOS specialized importer."""
-    command_result = get_cli().run_model("import", osa_path, "--path", hsil_json_path, "--save-only-on-success")
+    command_result = get_cli().run_model("import", osa_path, "--path", hsil_json_path)
     if not command_result.success:
         return create_command_result_response_error(command_result, f"Failed to import HSIL configuration into '{osa_path}'.")
 
