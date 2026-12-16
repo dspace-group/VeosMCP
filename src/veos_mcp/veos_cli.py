@@ -138,9 +138,9 @@ class VeosCli:
         """Run the VEOS simulator CLI with serialized access."""
         return self._run_locked(self._installation.veos_path, ("sim", *arguments), stdout_file=stdout_file)
 
-    def run_model(self, *arguments: str) -> CliCommandResult:
+    def run_model(self, *arguments: str, stdout_file: IO[bytes] | None = None) -> CliCommandResult:
         """Run the VEOS model CLI with serialized access."""
-        return self._run_locked(self._installation.veos_path, ("model", *arguments))
+        return self._run_locked(self._installation.veos_path, ("model", *arguments), stdout_file=stdout_file)
 
     def run_build(self, *arguments: str) -> CliCommandResult:
         """Run the VEOS build CLI with serialized access."""

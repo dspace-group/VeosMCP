@@ -1,9 +1,6 @@
 """MCP tools for enumerating and downloading VEOS log files."""
 
-import os
-import tempfile
 from pathlib import Path
-from typing import IO
 
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
@@ -14,29 +11,10 @@ from veos_mcp.runtime import (
     create_command_result_response_error,
     create_command_result_response_success,
     create_error_response,
+    create_server_temp_file,
     get_cli,
     mcp,
 )
-
-
-def _create_log_temp_file(log_file_name: str) -> tuple[Path, IO[bytes]]:
-    """Create a unique temp file in the server's temp directory and return its path and open binary stream."""
-    temp_directory = Path(tempfile.gettempdir()) / "veos_mcp"
-    temp_directory.mkdir(parents=True, exist_ok=True)
-    file_name = Path(log_file_name).name
-    file_descriptor, temp_name = tempfile.mkstemp(
-        dir=temp_directory,
-        prefix=f"{Path(file_name).stem or 'veos'}_log_",
-        suffix=Path(file_name).suffix,
-    )
-    temp_path = Path(temp_name)
-    try:
-        temp_file = os.fdopen(file_descriptor, "wb")
-    except BaseException:
-        os.close(file_descriptor)
-        temp_path.unlink(missing_ok=True)
-        raise
-    return temp_path.resolve(), temp_file
 
 
 @mcp.tool(
@@ -84,7 +62,8 @@ def veos_list_all_available_log_files() -> CallToolResult:
 def veos_get_log_file(log_file_name: str) -> CallToolResult:
     """Download a named VEOS log file to the server's temp directory."""
     try:
-        log_file_path, temp_file = _create_log_temp_file(log_file_name)
+        file_name = Path(log_file_name).name
+        log_file_path, temp_file = create_server_temp_file(prefix=f"{Path(file_name).stem or 'veos'}_log_", suffix=Path(file_name).suffix)
     except OSError as exception:
         return create_error_response(f"Failed to write the VEOS log file to the server temp directory: {exception}")
 

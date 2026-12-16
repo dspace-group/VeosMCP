@@ -1,7 +1,7 @@
 """Shared helpers for VEOS MCP tool tests."""
 
 import json
-from typing import cast
+from typing import IO, cast
 
 from mcp.types import CallToolResult, TextContent
 
@@ -13,8 +13,10 @@ class RecordingModelCliMock:
         self._result = result
         self.model_calls: list[tuple[str, ...]] = []
 
-    def run_model(self, *arguments: str) -> CliCommandResult:
+    def run_model(self, *arguments: str, stdout_file: IO[bytes] | None = None) -> CliCommandResult:
         self.model_calls.append(arguments)
+        if stdout_file is not None:
+            stdout_file.write(self._result.stdout.encode())
         return self._result
 
 

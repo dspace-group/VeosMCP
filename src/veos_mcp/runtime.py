@@ -1,7 +1,11 @@
 """Shared FastMCP runtime state and response helpers for the VEOS MCP server."""
 
+import os
 import sys
+import tempfile
 from importlib.metadata import version
+from pathlib import Path
+from typing import IO
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
@@ -52,6 +56,21 @@ def configure_cli(*, veos_version: str | None, veos_bin_path: str | None) -> Non
 
     global _veos_cli
     _veos_cli = VeosCli(installation=installation)
+
+
+def create_server_temp_file(prefix: str, suffix: str) -> tuple[Path, IO[bytes]]:
+    """Create a unique temp file in the server's temp directory and return its path and open binary stream."""
+    temp_directory = Path(tempfile.gettempdir()) / "veos_mcp"
+    temp_directory.mkdir(parents=True, exist_ok=True)
+    file_descriptor, temp_name = tempfile.mkstemp(dir=temp_directory, prefix=prefix, suffix=suffix)
+    temp_path = Path(temp_name)
+    try:
+        temp_file = os.fdopen(file_descriptor, "wb")
+    except BaseException:
+        os.close(file_descriptor)
+        temp_path.unlink(missing_ok=True)
+        raise
+    return temp_path.resolve(), temp_file
 
 
 def get_cli() -> VeosCli:

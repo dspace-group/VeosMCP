@@ -1,9 +1,12 @@
 """MCP tools for system/osa file build."""
 
+from typing import Annotated
+
 import anyio
 from anyio import to_thread
 from mcp.server.mcpserver import Context
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from pydantic import Field
 
 from veos_mcp.models.cli_command_result import CliCommandResult
 from veos_mcp.runtime import (
@@ -75,21 +78,28 @@ def veos_get_simulation_targets() -> CallToolResult:
     description="Tool for building/importing models into one simulation system, described as an osa file. See veos_get_build_import_config_schema for any non-default build configuration. "
     "Extensions like Qemu or CoSim need to be imported separately with veos_import_extension; HSIL configurations with veos_import_hsil_config. "
     "Preconditions: all model/container files exist; an optional <container>.icfg.yaml lies next to its container. "
-    "Overwrites an existing target_osa_path; a repeated call with the same arguments produces the same osa file. " + CLI_RESULT_DESCRIPTION,
+    "If target_osa_path already exists, the models are built into the existing osa file; a repeated call builds them into it again. "
+    + CLI_RESULT_DESCRIPTION,
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=True,
-        idempotent_hint=True,
+        idempotent_hint=False,
         open_world_hint=False,
     ),
 )
 async def veos_build_system(
     target_osa_path: str,
-    models: list[str],
+    models: Annotated[list[str], Field(description="Paths of the model/container files (fmu, sic, bsc, ssp) to build or import.")],
     ctx: Context,
-    config_identifier: str | None = None,
-    log_file: str | None = None,
-    build_directory: str | None = None,
+    config_identifier: Annotated[
+        str | None,
+        Field(description="Selects the build configuration file <container>.<identifier>.icfg.yaml next to each container."),
+    ] = None,
+    log_file: Annotated[str | None, Field(description="Path of the build log file to create. If omitted, no log file is created.")] = None,
+    build_directory: Annotated[
+        str | None,
+        Field(description="Directory for intermediate build files. If omitted, a temporary directory is used."),
+    ] = None,
 ) -> CallToolResult:
 
     if config_identifier is not None:
