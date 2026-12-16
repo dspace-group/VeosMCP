@@ -76,11 +76,9 @@ def veos_get_qemu_docs() -> CallToolResult:
     cli = get_cli()
 
     base_schema_path = f"{cli.get_installation().schema_path / 'simulator-extension.base.schema.json'}"
-    cosim_schema_path = f"{cli.get_installation().schema_path / 'DsVeosCoSim.schema.json'}"
+    qemu_schema_path = f"{cli.get_installation().schema_path / 'DsVeosQemu.schema.json'}"
 
-    response = TextContent(
-        text=f"{cosim_schema_path}; {base_schema_path}; veos-cosim-client github doc: https://github.com/dspace-group/veos-cosim-client"
-    )
+    response = TextContent(text=f"{qemu_schema_path}; {base_schema_path}")
 
     return CallToolResult(is_error=False, content=[response])
 

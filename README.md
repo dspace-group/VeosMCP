@@ -231,7 +231,7 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 - **veos_get_qemu_docs**
   - Title: Get VEOS Qemu extension documentation
-  - Description: Returns the schema file paths and GitHub documentation reference for `DsVeosQemu` extensions imported with `veos_import_extension`.
+  - Description: Returns the schema file paths for `DsVeosQemu` extensions imported with `veos_import_extension`.
   - Parameters: None
   - Read-only: **true**
 
