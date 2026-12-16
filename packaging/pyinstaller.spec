@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from PyInstaller.utils.hooks import copy_metadata
+
 
 project_root = Path(SPECPATH).parent
 src_root = project_root / "src"
@@ -10,7 +12,7 @@ a = Analysis(
 	[str(src_root / "veos_mcp" / "server.py")],
 	pathex=[str(src_root)],
 	binaries=[],
-	datas=[],
+	datas=copy_metadata("veos-mcp"),
 	hiddenimports=[],
 	hookspath=[],
 	hooksconfig={},

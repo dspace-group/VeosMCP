@@ -1,6 +1,7 @@
 """Shared FastMCP runtime state and response helpers for the VEOS MCP server."""
 
 import sys
+from importlib.metadata import version
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
@@ -26,6 +27,7 @@ CLI_RESULT_DESCRIPTION = (
 
 mcp = MCPServer(
     name="VEOS MCP Server",
+    version=version("veos-mcp"),
     instructions="Tools for controlling the dSPACE VEOS simulator.",
 )
 

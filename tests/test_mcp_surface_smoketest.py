@@ -3,6 +3,7 @@
 import asyncio
 import os
 import sys
+from importlib.metadata import version
 from typing import cast
 
 from mcp import ClientSession, StdioServerParameters
@@ -74,6 +75,17 @@ def test_list_all_resource_templates() -> None:
     actual_resource_templates = asyncio.run(list_resource_templates())
 
     assert actual_resource_templates == expected_resource_templates
+
+
+def test_server_version_is_discoverable() -> None:
+    """Test that the server reports its package version in serverInfo."""
+
+    async def get_server_version() -> str:
+        async with stdio_client(create_server_params()) as (read, write), ClientSession(read, write) as session:
+            result = await session.initialize()
+            return result.server_info.version
+
+    assert asyncio.run(get_server_version()) == version("veos-mcp")
 
 
 def test_unknown_tool_argument_is_rejected() -> None:
