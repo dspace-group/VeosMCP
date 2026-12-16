@@ -1,8 +1,5 @@
 """MCP tools for system/osa file build."""
 
-from functools import partial
-from threading import Event
-
 import anyio
 from anyio import to_thread
 from mcp.server.mcpserver import Context
@@ -76,9 +73,7 @@ def veos_get_simulation_targets() -> CallToolResult:
     title="Building an osa file describing the simulation system",
     description="Tool for building/importing models into one simulation system, described as an osa file. See veos_get_build_import_config_schema for any non-default build configuration. "
     "Extensions like Qemu or CoSim need to be imported separately with veos_import_extension; HSIL configurations with veos_import_hsil_config. "
-    "Overwrites an existing target_osa_path; a repeated call with the same arguments produces the same osa file. "
-    "A build can take up to 1 hour and other VEOS tools wait until it finishes. Cancelling the tool call stops the build. "
-    + CLI_RESULT_DESCRIPTION,
+    "Overwrites an existing target_osa_path; a repeated call with the same arguments produces the same osa file. " + CLI_RESULT_DESCRIPTION,
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=True,
@@ -133,16 +128,11 @@ async def veos_build_system(
 
     async def run_build_with_heartbeat() -> CliCommandResult:
         result: CliCommandResult | None = None
-        cancel_event = Event()
         async with anyio.create_task_group() as task_group:
             task_group.start_soon(report_build_heartbeat, ctx)
             try:
-                # On cancellation, return immediately; the event makes the worker thread kill the build process.
-                result = await to_thread.run_sync(
-                    partial(cli.run_build, *build_cli_arguments, cancel_event=cancel_event), abandon_on_cancel=True
-                )
+                result = await to_thread.run_sync(cli.run_build, *build_cli_arguments)
             finally:
-                cancel_event.set()
                 task_group.cancel_scope.cancel()
         if result is None:
             raise RuntimeError("VEOS build completed without a command result.")

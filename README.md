@@ -199,7 +199,7 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 - **veos_build_system**
   - Title: Building an osa file describing the simulation system
-  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_import_extension` and HSIL configurations with `veos_import_hsil_config`. Other VEOS tools wait until a build finishes; cancelling the tool call stops the build.
+  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_import_extension` and HSIL configurations with `veos_import_hsil_config`.
   - Parameters:
     - `target_osa_path` (string): Path of the osa simulation system file to create.
     - `models` (array of strings): Paths of the models or containers to build or import.
