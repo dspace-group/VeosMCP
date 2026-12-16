@@ -3,9 +3,11 @@
 import asyncio
 import os
 import sys
+from typing import cast
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp.types import CallToolResult, TextContent
 
 
 def create_server_params() -> StdioServerParameters:
@@ -72,3 +74,19 @@ def test_list_all_resource_templates() -> None:
     actual_resource_templates = asyncio.run(list_resource_templates())
 
     assert actual_resource_templates == expected_resource_templates
+
+
+def test_unknown_tool_argument_is_rejected() -> None:
+    """Test that unknown tool arguments are rejected with a tool error naming the parameter."""
+
+    async def call_with_unknown_argument() -> CallToolResult:
+        async with stdio_client(create_server_params()) as (read, write), ClientSession(read, write) as session:
+            await session.initialize()
+            return await session.call_tool("veos_get_status", {"unknown_param": "value"})
+
+    result = asyncio.run(call_with_unknown_argument())
+
+    assert result.is_error
+    text = cast(TextContent, result.content[0]).text
+    assert "unknown_param" in text
+    assert "Extra inputs are not permitted" in text

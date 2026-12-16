@@ -3,6 +3,7 @@
 import sys
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
 from mcp.types import CallToolResult, TextContent
 
 from veos_mcp.models.cli_command_result import CliCommandResult
@@ -14,6 +15,9 @@ from veos_mcp.veos_path_resolver import (
     get_linux_installations,
     get_windows_installations,
 )
+
+# Reject unknown tool arguments. Must be set before any tool is registered.
+ArgModelBase.model_config["extra"] = "forbid"
 
 mcp = MCPServer(
     name="VEOS MCP Server",
