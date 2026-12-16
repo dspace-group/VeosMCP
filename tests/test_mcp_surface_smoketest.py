@@ -32,6 +32,7 @@ def test_list_all_tools() -> None:
         "veos_get_qemu_docs",
         "veos_get_simulation_targets",
         "veos_get_veos_data_model_and_modify_schema",
+        "veos_import_hsil_config",
         "veos_list_all_available_log_files",
         "veos_load",
         "veos_remove_signal_connections",
