@@ -14,9 +14,9 @@ from veos_mcp import runtime
 from veos_mcp.models.cli_command_result import CliCommandResult, CommandResultCode
 from veos_mcp.tools.sim_control import (
     veos_apply_config,
+    veos_get_status,
     veos_load,
     veos_start,
-    veos_status_info,
     veos_stop,
 )
 
@@ -24,7 +24,7 @@ from veos_mcp.tools.sim_control import (
 @pytest.mark.parametrize(
     ("tool_func", "tool_name", "expected_call", "payload"),
     [
-        (veos_status_info, "veos_status_info", ("info",), {}),
+        (veos_get_status, "veos_get_status", ("info",), {}),
         (veos_load, "veos_load", ("load", "model.osa"), {"osa_path": "model.osa"}),
         (veos_start, "veos_start", ("start",), {}),
         (veos_stop, "veos_stop", ("stop",), {}),
@@ -61,8 +61,8 @@ def test_sim_control_tools_invoke_veos_sim_and_return_structured_content(
     ("tool_func", "tool_name", "expected_call", "payload", "expected_message"),
     [
         (
-            veos_status_info,
-            "veos_status_info",
+            veos_get_status,
+            "veos_get_status",
             ("info",),
             {},
             "Failed to get VEOS status info.",

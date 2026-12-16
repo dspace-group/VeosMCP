@@ -41,7 +41,7 @@ def _write_json_to_server_temp_file(osa_path: str, data: object) -> Path:
     description=(
         "Exports the complete data model of the given VEOS osa simulation system (VPUs, ports, signals, "
         "bus clusters, signals/bus connections, etc.) as a pretty-printed JSON file. You can get the schema with "
-        "the veos_get_veos_data_model_and_modify_schema. The data model can be very large, "
+        "the veos_get_data_model_schema. The data model can be very large, "
         "so it is written to a new unique file in the VEOS MCP server's temp directory instead of being returned. "
         "Read or search the file in parts afterwards. On success, structured content contains the JsonFilePath of the "
         "written file, its SizeBytes, and TopLevelEntries (element counts of the top-level properties) as an overview. "

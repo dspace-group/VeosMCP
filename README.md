@@ -144,7 +144,7 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>Simulator Control</b></summary>
 
-- **veos_status_info**
+- **veos_get_status**
   - Title: Get VEOS Simulator Status Info
   - Description: Gets the current status information of the VEOS simulator, including the simulator state. State can be one of: Unloaded, Stopped, Running, Paused, Terminated.
   - Parameters: None
@@ -197,9 +197,9 @@ The following example prompts show how you can interact with the VEOS MCP server
   - Parameters: None
   - Read-only: **true**
 
-- **veos_system_build**
+- **veos_build_system**
   - Title: Building an osa file describing the simulation system
-  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_extension_import` and HSIL configurations with `veos_import_hsil_config`.
+  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_import_extension` and HSIL configurations with `veos_import_hsil_config`.
   - Parameters:
     - `target_osa_path` (string): Path of the osa simulation system file to create.
     - `models` (array of strings): Paths of the models or containers to build or import.
@@ -213,7 +213,7 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>Simulator Extension</b></summary>
 
-- **veos_extension_import**
+- **veos_import_extension**
   - Title: Import VEOS extension
   - Description: Imports a VEOS CoSim or Qemu extension into an osa file. For HSIL configurations, use `veos_import_hsil_config`.
   - Parameters:
@@ -225,13 +225,13 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 - **veos_get_cosim_docs**
   - Title: Get VEOS CoSim documentation
-  - Description: Returns the VEOS CoSimulation schema file paths and a link to the GitHub documentation. Use this documentation for `DsVeosCoSim` instances imported with `veos_extension_import`.
+  - Description: Returns the VEOS CoSimulation schema file paths and a link to the GitHub documentation. Use this documentation for `DsVeosCoSim` instances imported with `veos_import_extension`.
   - Parameters: None
   - Read-only: **true**
 
 - **veos_get_qemu_docs**
   - Title: Get VEOS Qemu extension documentation
-  - Description: Returns the schema file paths and GitHub documentation reference for `DsVeosQemu` extensions imported with `veos_extension_import`.
+  - Description: Returns the schema file paths and GitHub documentation reference for `DsVeosQemu` extensions imported with `veos_import_extension`.
   - Parameters: None
   - Read-only: **true**
 
@@ -258,7 +258,7 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 - **veos_get_full_simulation_system_data_model**
   - Title: Export the full VEOS simulation system data model to a JSON file
-  - Description: Exports the complete data model of the given VEOS osa simulation system to a unique, pretty-printed JSON file in the VEOS MCP server's temp directory. Use `veos_get_veos_data_model_and_modify_schema` to get the data model schema.
+  - Description: Exports the complete data model of the given VEOS osa simulation system to a unique, pretty-printed JSON file in the VEOS MCP server's temp directory. Use `veos_get_data_model_schema` to get the data model schema.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to export.
   - Result: Structured content includes `JsonFilePath`, `SizeBytes`, and `TopLevelEntries` for the exported data model.
@@ -276,15 +276,15 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>System Modification</b></summary>
 
-- **veos_get_veos_data_model_and_modify_schema**
+- **veos_get_data_model_schema**
   - Title: Get general schema file describing the structure of VEOS osa data model and how the JSON modifications work.
-  - Description: Returns the path to the schema that describes the VEOS osa data model and the JSON command shapes accepted by `veos_simulation_system_modify`.
+  - Description: Returns the path to the schema that describes the VEOS osa data model and the JSON command shapes accepted by `veos_modify_system`.
   - Parameters: None
   - Read-only: **true**
 
-- **veos_simulation_system_modify**
+- **veos_modify_system**
   - Title: Modify the VEOS simulation system via a JSON file.
-  - Description: Applies modifications from a JSON file to a VEOS osa simulation system. Use `veos_get_veos_data_model_and_modify_schema` to get the modification schema first.
+  - Description: Applies modifications from a JSON file to a VEOS osa simulation system. Use `veos_get_data_model_schema` to get the modification schema first.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to modify.
     - `modification_json_path` (string): Path to the JSON file containing the modifications.

@@ -37,7 +37,7 @@ def veos_get_build_import_config_schema() -> CallToolResult:
     context = TextContent(
         text="The yaml file should be placed next to the container (fmu/sic/bsc/ssp) as a <container>.icfg.yaml file, <container>.icfg.yaml is also accepted. "
         "Naming convention: Controller.fmu Controller.fmu.icfg.yaml"
-        "If and only if multiple config build files for same containter are needed, specify a config_identifier for the system_build tool call by following this naming:"
+        "If and only if multiple config build files for same containter are needed, specify a config_identifier for the veos_build_system tool call by following this naming:"
         " <container>.<identifier>.icfg.yaml. If no yaml is provided, the build/import will use the default VEOS configurations, "
         "same for missing properties within the schema. Prefer to only set the necessary properties that are explicitly defined/requested by the user."
     )
@@ -66,10 +66,10 @@ def veos_get_simulation_targets() -> CallToolResult:
 
 
 @mcp.tool(
-    name="veos_system_build",
+    name="veos_build_system",
     title="Building an osa file describing the simulation system",
     description="Tool for building/importing models into one simulation system, described as an osa file. See veos_get_build_import_config_schema for any non-default build configuration."
-    "Extensions like Qemu or CoSim need to be imported seperatly with veos_extension_import; HSIL configurations with veos_import_hsil_config.",
+    "Extensions like Qemu or CoSim need to be imported seperatly with veos_import_extension; HSIL configurations with veos_import_hsil_config.",
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=False,
@@ -77,7 +77,7 @@ def veos_get_simulation_targets() -> CallToolResult:
         open_world_hint=False,
     ),
 )
-async def veos_system_build(
+async def veos_build_system(
     target_osa_path: str,
     models: list[str],
     ctx: Context,

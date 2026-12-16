@@ -11,11 +11,11 @@ from veos_mcp.runtime import (
 
 
 @mcp.tool(
-    name="veos_get_veos_data_model_and_modify_schema",
+    name="veos_get_data_model_schema",
     title="Get general schema file describing the structure of VEOS osa data model and how the JSON modifications work.",
     description=(
         "Returns the schema file path. veos_get_full_simulation_system_data_model returns a JSON confirming "
-        "/definitions/ExecutableApplication and veos_simulation_system_modify expects a JSON confirming definitions/ModifyVerbJsonInput "
+        "/definitions/ExecutableApplication and veos_modify_system expects a JSON confirming definitions/ModifyVerbJsonInput "
         "Each array for the modify JSON can use one of these general command shapes: "
         "-set- changes an existing element; -add- adds communication packages or bus clusters; "
         "-remove- removes VPUs, elements or signal connections; -connect- creates connections and can enable automatic "
@@ -29,7 +29,7 @@ from veos_mcp.runtime import (
         open_world_hint=False,
     ),
 )
-def veos_get_veos_data_model_and_modify_schema() -> CallToolResult:
+def veos_get_data_model_schema() -> CallToolResult:
     cli = get_cli()
 
     context = TextContent(text="")
@@ -39,9 +39,9 @@ def veos_get_veos_data_model_and_modify_schema() -> CallToolResult:
 
 
 @mcp.tool(
-    name="veos_simulation_system_modify",
+    name="veos_modify_system",
     title="Modify the VEOS simulation system via a JSON file.",
-    description="Expects a modification JSON file, get the schema via veos_get_veos_data_model_and_modify_schema first.",
+    description="Expects a modification JSON file, get the schema via veos_get_data_model_schema first.",
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=True,
@@ -49,7 +49,7 @@ def veos_get_veos_data_model_and_modify_schema() -> CallToolResult:
         open_world_hint=False,
     ),
 )
-def veos_simulation_system_modify(osa_path: str, modification_json_path: str) -> CallToolResult:
+def veos_modify_system(osa_path: str, modification_json_path: str) -> CallToolResult:
     command_result = get_cli().run_model("modify", osa_path, "-c", modification_json_path)
     if not command_result.success:
         return create_command_result_response_error(command_result, f"Failed to perform system modification for {osa_path}.")

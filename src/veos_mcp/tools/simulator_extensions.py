@@ -6,7 +6,7 @@ from veos_mcp.runtime import create_command_result_response_error, create_comman
 
 
 @mcp.tool(
-    name="veos_extension_import",
+    name="veos_import_extension",
     title="Import VEOS extension",
     description=("Imports a VEOS extension (VEOS CoSim, Qemu) into an OSA file. For standard HSIL JSON, use veos_import_hsil_config."),
     annotations=ToolAnnotations(
@@ -16,7 +16,7 @@ from veos_mcp.runtime import create_command_result_response_error, create_comman
         open_world_hint=False,
     ),
 )
-def veos_extension_import(osa_path: str, json_path: str) -> CallToolResult:
+def veos_import_extension(osa_path: str, json_path: str) -> CallToolResult:
     cli = get_cli()
 
     command_result = cli.run_model("import", osa_path, "-p", json_path)
@@ -28,7 +28,7 @@ def veos_extension_import(osa_path: str, json_path: str) -> CallToolResult:
 @mcp.tool(
     name="veos_get_cosim_docs",
     title="Get VEOS CoSim documentation",
-    description="Returns VEOS CoSimulation interface documentation. DsVeosCoSim instances are imported from JSON as part of a veos_extension_import. "
+    description="Returns VEOS CoSimulation interface documentation. DsVeosCoSim instances are imported from JSON as part of a veos_import_extension. "
     "This tool returns the JSON schema files and the link to the GitHub documentation",
     annotations=ToolAnnotations(
         read_only_hint=True,
@@ -53,7 +53,7 @@ def veos_get_cosim_docs() -> CallToolResult:
 @mcp.tool(
     name="veos_get_qemu_docs",
     title="Get VEOS Qemu extension documentation",
-    description="Returns VEOS Qemu extension documentation. DsVeosQemu instances are imported from JSON as part of a veos_extension_import. "
+    description="Returns VEOS Qemu extension documentation. DsVeosQemu instances are imported from JSON as part of a veos_import_extension. "
     "This tool returns the JSON schema files",
     annotations=ToolAnnotations(
         read_only_hint=True,

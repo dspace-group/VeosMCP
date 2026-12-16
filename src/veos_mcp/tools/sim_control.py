@@ -11,7 +11,7 @@ from veos_mcp.runtime import (
 
 
 @mcp.tool(
-    name="veos_status_info",
+    name="veos_get_status",
     title="Get VEOS Simulator Status Info",
     description=(
         "Gets the current status information of the VEOS simulator, including the simulator state. State can be one "
@@ -31,7 +31,7 @@ from veos_mcp.runtime import (
         open_world_hint=False,
     ),
 )
-def veos_status_info() -> CallToolResult:
+def veos_get_status() -> CallToolResult:
     """Get the current VEOS simulator status information."""
     command_result = get_cli().run_sim("info")
     if not command_result.success:
@@ -132,7 +132,7 @@ def veos_stop() -> CallToolResult:
         " indicating whether to enable bus logging and simulation logging, respectively. ip_address is a string "
         "representing the IP address of the VEOS simulator, defaulting to localhost 127.0.0.1 if not specified. "
         "Any parameter omitted from the tool call is left unchanged in the VEOS configuration. If successful, this "
-        "tool returns the newly applied configuration, equivalent to calling the tool veos_status_info. "
+        "tool returns the newly applied configuration, equivalent to calling the tool veos_get_status. "
         "If the tool fails (e.g. due to invalid configuration parameters), the tool returns an error message with "
         "details about the failure. Structured content includes a CommandResultCode value for "
         "the execution of the underlying VEOS process: ok, process_failed, process_start_failed, or process_timed_out. "
