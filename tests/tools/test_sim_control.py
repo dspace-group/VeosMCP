@@ -43,7 +43,6 @@ def test_sim_control_tools_invoke_veos_sim_and_return_structured_content(
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="ok",
-            stdout_bytes=b"ok",
             stderr="",
         )
     )
@@ -104,7 +103,6 @@ def test_sim_control_tools_return_error_response_on_cli_failure(
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )
@@ -126,7 +124,6 @@ def test_tool_veos_apply_config_invokes_veos_sim_with_all_supported_arguments(mo
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="configured",
-            stdout_bytes=b"configured",
             stderr="",
         )
     )
@@ -161,7 +158,6 @@ def test_tool_veos_apply_config_uses_default_command_without_optional_arguments(
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="configured",
-            stdout_bytes=b"configured",
             stderr="",
         )
     )
@@ -182,7 +178,6 @@ def test_tool_veos_apply_config_returns_error_response_on_cli_failure(monkeypatc
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="invalid config",
         )
     )

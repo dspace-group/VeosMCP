@@ -23,7 +23,6 @@ def test_tool_veos_list_all_available_log_files_invokes_veos_sim(monkeypatch) ->
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="veos.log\ntrace.pcapng",
-            stdout_bytes=b"veos.log\ntrace.pcapng",
             stderr="",
         )
     )
@@ -46,7 +45,6 @@ def test_tool_veos_list_all_available_log_files_returns_error_response_on_cli_fa
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )

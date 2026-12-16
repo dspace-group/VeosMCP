@@ -3,6 +3,7 @@
 import os
 import tempfile
 from pathlib import Path
+from typing import IO
 
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
@@ -16,8 +17,8 @@ from veos_mcp.runtime import (
 )
 
 
-def _write_log_file_to_server_temp_file(log_file_name: str, contents: bytes) -> Path:
-    """Write log contents to a unique file in the server's temp directory."""
+def _create_log_temp_file(log_file_name: str) -> tuple[Path, IO[bytes]]:
+    """Create a unique temp file in the server's temp directory and return its path and open binary stream."""
     temp_directory = Path(tempfile.gettempdir()) / "veos_mcp"
     temp_directory.mkdir(parents=True, exist_ok=True)
     file_name = Path(log_file_name).name
@@ -28,12 +29,12 @@ def _write_log_file_to_server_temp_file(log_file_name: str, contents: bytes) -> 
     )
     temp_path = Path(temp_name)
     try:
-        with os.fdopen(file_descriptor, "wb") as temp_file:
-            temp_file.write(contents)
+        temp_file = os.fdopen(file_descriptor, "wb")
     except BaseException:
+        os.close(file_descriptor)
         temp_path.unlink(missing_ok=True)
         raise
-    return temp_path.resolve()
+    return temp_path.resolve(), temp_file
 
 
 @mcp.tool(
@@ -76,16 +77,28 @@ def veos_list_all_available_log_files() -> CallToolResult:
 )
 def veos_get_log_file(log_file_name: str) -> CallToolResult:
     """Download a named VEOS log file to the server's temp directory."""
-    command_result = get_cli().run_sim("show-log", log_file_name)
-    if not command_result.success:
-        return create_command_result_response_error(command_result, "Failed to retrieve the requested VEOS log file.")
-
     try:
-        log_file_path = _write_log_file_to_server_temp_file(log_file_name, command_result.stdout_bytes)
+        log_file_path, temp_file = _create_log_temp_file(log_file_name)
     except OSError as exception:
         return create_error_response(f"Failed to write the VEOS log file to the server temp directory: {exception}")
 
-    size_bytes = log_file_path.stat().st_size
+    try:
+        with temp_file:
+            command_result = get_cli().run_sim("show-log", log_file_name, stdout_file=temp_file)
+    except BaseException:
+        log_file_path.unlink(missing_ok=True)
+        raise
+
+    if not command_result.success:
+        log_file_path.unlink(missing_ok=True)
+        return create_command_result_response_error(command_result, "Failed to retrieve the requested VEOS log file.")
+
+    try:
+        size_bytes = log_file_path.stat().st_size
+    except OSError as exception:
+        log_file_path.unlink(missing_ok=True)
+        return create_error_response(f"Failed to write the VEOS log file to the server temp directory: {exception}")
+
     return CallToolResult(
         is_error=False,
         content=[TextContent(type="text", text=f"Wrote the VEOS log file ({size_bytes} bytes) to '{log_file_path}'.")],

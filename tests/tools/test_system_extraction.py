@@ -22,7 +22,6 @@ def _create_successful_result(stdout: str) -> CliCommandResult:
         exit_code=0,
         code=CommandResultCode.OK,
         stdout=stdout,
-        stdout_bytes=b"",
         stderr="",
     )
 
@@ -83,7 +82,6 @@ def test_tool_veos_get_full_simulation_system_data_model_returns_error_on_cli_fa
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )
@@ -149,7 +147,6 @@ def test_tool_veos_get_all_signals_and_ports_returns_signal_summary(monkeypatch)
                     ],
                 }
             ),
-            stdout_bytes=b"",
             stderr="",
         )
     )
@@ -183,7 +180,6 @@ def test_tool_veos_get_all_signals_and_ports_returns_error_on_cli_failure(monkey
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )
