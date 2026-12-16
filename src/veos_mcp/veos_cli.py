@@ -1,15 +1,17 @@
 """VEOS CLI subprocess execution helpers."""
 
 import subprocess
+import time
 from collections.abc import Iterable
 from pathlib import Path
-from threading import Lock
+from threading import Event, Lock
 
 from veos_mcp.models.cli_command_result import CliCommandResult, CommandResultCode
 from veos_mcp.veos_installation import VeosInstallation
 
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 40.0
 BUILD_COMMAND_TIMEOUT_SECONDS = 3600.0
+CANCEL_POLL_INTERVAL_SECONDS = 0.5
 _COMMAND_GATE = Lock()
 
 
@@ -18,8 +20,9 @@ def run_process_command(
     arguments: Iterable[str],
     *,
     command_timeout_seconds: float = DEFAULT_COMMAND_TIMEOUT_SECONDS,
+    cancel_event: Event | None = None,
 ) -> CliCommandResult:
-    """Run a VEOS subprocess and normalize its exit state and output."""
+    """Run a VEOS subprocess and normalize its exit state and output. Setting cancel_event kills the process."""
     resolved_executable = Path(executable_path)
     command_name = resolved_executable.name or str(executable_path)
 
@@ -40,6 +43,7 @@ def run_process_command(
             process,
             command_name,
             command_timeout_seconds,
+            cancel_event,
         )
 
 
@@ -59,12 +63,34 @@ def _collect_process_result(
     process: subprocess.Popen[bytes],
     command_name: str,
     command_timeout_seconds: float,
+    cancel_event: Event | None,
 ) -> CliCommandResult:
-    try:
-        stdout_bytes, stderr_bytes = process.communicate(timeout=command_timeout_seconds)
-    except subprocess.TimeoutExpired:
-        return _timeout_result(process, command_name, command_timeout_seconds)
-    return _completed_result(process.returncode, stdout_bytes, stderr_bytes)
+    deadline = time.monotonic() + command_timeout_seconds
+    while True:
+        remaining = max(deadline - time.monotonic(), 0.0)
+        try:
+            stdout_bytes, stderr_bytes = process.communicate(
+                timeout=remaining if cancel_event is None else min(remaining, CANCEL_POLL_INTERVAL_SECONDS)
+            )
+        except subprocess.TimeoutExpired:
+            if cancel_event is not None and cancel_event.is_set():
+                return _cancelled_result(process, command_name)
+            if time.monotonic() >= deadline:
+                return _timeout_result(process, command_name, command_timeout_seconds)
+            continue
+        return _completed_result(process.returncode, stdout_bytes, stderr_bytes)
+
+
+def _cancelled_result(process: subprocess.Popen[bytes], command_name: str) -> CliCommandResult:
+    cleanup_error = _kill_process(process, command_name)
+    return CliCommandResult(
+        success=False,
+        exit_code=None,
+        code=CommandResultCode.PROCESS_CANCELLED,
+        stdout="",
+        stdout_bytes=b"",
+        stderr=f"The VEOS command {command_name} was cancelled.{cleanup_error}",
+    )
 
 
 def _timeout_result(
@@ -142,9 +168,14 @@ class VeosCli:
         """Run the VEOS model CLI with serialized access."""
         return self._run_locked(self._installation.veos_path, ("model", *arguments))
 
-    def run_build(self, *arguments: str) -> CliCommandResult:
+    def run_build(self, *arguments: str, cancel_event: Event | None = None) -> CliCommandResult:
         """Run the VEOS build CLI with serialized access."""
-        return self._run_locked(self._installation.veos_path, ("build", *arguments), command_timeout_seconds=BUILD_COMMAND_TIMEOUT_SECONDS)
+        return self._run_locked(
+            self._installation.veos_path,
+            ("build", *arguments),
+            command_timeout_seconds=BUILD_COMMAND_TIMEOUT_SECONDS,
+            cancel_event=cancel_event,
+        )
 
     def run_target(self, *arguments: str) -> CliCommandResult:
         """Run the VEOS target CLI with serialized access."""
@@ -158,10 +189,12 @@ class VeosCli:
         executable_path: Path,
         arguments: tuple[str, ...],
         command_timeout_seconds: float = DEFAULT_COMMAND_TIMEOUT_SECONDS,
+        cancel_event: Event | None = None,
     ) -> CliCommandResult:
         with _COMMAND_GATE:
             return run_process_command(
                 executable_path,
                 arguments,
                 command_timeout_seconds=command_timeout_seconds,
+                cancel_event=cancel_event,
             )

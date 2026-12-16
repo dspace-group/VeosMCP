@@ -13,6 +13,7 @@ class CommandResultCode(str, Enum):
     PROCESS_FAILED = "process_failed"
     PROCESS_START_FAILED = "process_start_failed"
     PROCESS_TIMED_OUT = "process_timed_out"
+    PROCESS_CANCELLED = "process_cancelled"
 
 
 class CliCommandResult(BaseModel):
