@@ -3,6 +3,7 @@
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
 from veos_mcp.runtime import (
+    CLI_RESULT_DESCRIPTION,
     create_command_result_response_error,
     create_command_result_response_success,
     get_cli,
@@ -14,7 +15,7 @@ from veos_mcp.runtime import (
     name="veos_get_data_model_schema",
     title="Get general schema file describing the structure of VEOS osa data model and how the JSON modifications work.",
     description=(
-        "Returns the schema file path. veos_get_full_simulation_system_data_model returns a JSON confirming "
+        "Returns the schema file path as a short text. No preconditions. veos_get_full_simulation_system_data_model returns a JSON confirming "
         "/definitions/ExecutableApplication and veos_modify_system expects a JSON confirming definitions/ModifyVerbJsonInput "
         "Each array for the modify JSON can use one of these general command shapes: "
         "-set- changes an existing element; -add- adds communication packages or bus clusters; "
@@ -41,7 +42,10 @@ def veos_get_data_model_schema() -> CallToolResult:
 @mcp.tool(
     name="veos_modify_system",
     title="Modify the VEOS simulation system via a JSON file.",
-    description="Expects a modification JSON file, get the schema via veos_get_data_model_schema first.",
+    description=(
+        "Applies the modifications from a JSON file to an existing VEOS osa file in place. Get the schema via veos_get_data_model_schema "
+        "first. A repeated call applies all modifications again to the already modified osa file. " + CLI_RESULT_DESCRIPTION
+    ),
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=True,

@@ -19,6 +19,11 @@ from veos_mcp.veos_path_resolver import (
 # Reject unknown tool arguments. Must be set before any tool is registered.
 ArgModelBase.model_config["extra"] = "forbid"
 
+CLI_RESULT_DESCRIPTION = (
+    "Structured content includes a CommandResultCode value for the execution of the underlying VEOS process: ok, "
+    "process_failed, process_start_failed, or process_timed_out. It also includes its exit code, Stdout, and Stderr."
+)
+
 mcp = MCPServer(
     name="VEOS MCP Server",
     instructions="Tools for controlling the dSPACE VEOS simulator.",

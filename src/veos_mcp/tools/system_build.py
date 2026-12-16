@@ -7,6 +7,7 @@ from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
 from veos_mcp.models.cli_command_result import CliCommandResult
 from veos_mcp.runtime import (
+    CLI_RESULT_DESCRIPTION,
     create_command_result_response_error,
     create_command_result_response_success,
     create_error_response,
@@ -18,7 +19,8 @@ from veos_mcp.runtime import (
 @mcp.tool(
     name="veos_get_build_import_config_schema",
     title="Get Build Import Config Schema",
-    description="Build/Import config schema for configuring the build/import of container/model. The build yaml file has to be placed next to the container (fmu/sic/bsc/ssp).",
+    description="Returns guidance text and the path of the build/import config schema for configuring the build/import of container/model. "
+    "The build yaml file has to be placed next to the container (fmu/sic/bsc/ssp). Requires VEOS 26-B or newer, otherwise returns an error.",
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -49,7 +51,8 @@ def veos_get_build_import_config_schema() -> CallToolResult:
 @mcp.tool(
     name="veos_get_simulation_targets",
     title="Get all build/import targets for the build, and the currently set default.",
-    description="Lists all available simulation targets (compiler, target architecture, OS, ...) for model build and import operations and identifies the currently configured default target.",
+    description="Lists all available simulation targets (compiler, target architecture, OS, ...) for model build and import operations and identifies the currently configured default target. "
+    + CLI_RESULT_DESCRIPTION,
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -68,8 +71,9 @@ def veos_get_simulation_targets() -> CallToolResult:
 @mcp.tool(
     name="veos_build_system",
     title="Building an osa file describing the simulation system",
-    description="Tool for building/importing models into one simulation system, described as an osa file. See veos_get_build_import_config_schema for any non-default build configuration."
-    "Extensions like Qemu or CoSim need to be imported seperatly with veos_import_extension; HSIL configurations with veos_import_hsil_config.",
+    description="Tool for building/importing models into one simulation system, described as an osa file. See veos_get_build_import_config_schema for any non-default build configuration. "
+    "Extensions like Qemu or CoSim need to be imported separately with veos_import_extension; HSIL configurations with veos_import_hsil_config. "
+    "Overwrites an existing target_osa_path; a repeated call with the same arguments produces the same osa file. " + CLI_RESULT_DESCRIPTION,
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=True,

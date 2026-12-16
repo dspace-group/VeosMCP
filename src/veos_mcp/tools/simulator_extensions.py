@@ -2,13 +2,23 @@
 
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
-from veos_mcp.runtime import create_command_result_response_error, create_command_result_response_success, get_cli, mcp
+from veos_mcp.runtime import (
+    CLI_RESULT_DESCRIPTION,
+    create_command_result_response_error,
+    create_command_result_response_success,
+    get_cli,
+    mcp,
+)
 
 
 @mcp.tool(
     name="veos_import_extension",
     title="Import VEOS extension",
-    description=("Imports a VEOS extension (VEOS CoSim, Qemu) into an OSA file. For standard HSIL JSON, use veos_import_hsil_config."),
+    description=(
+        "Imports a VEOS extension (VEOS CoSim, Qemu) from a JSON file into an existing OSA file in place. For standard HSIL JSON, use "
+        "veos_import_hsil_config. Get the JSON schema via veos_get_cosim_docs or veos_get_qemu_docs first. A repeated call imports the "
+        "extension again and may replace the same-named extension. " + CLI_RESULT_DESCRIPTION
+    ),
     annotations=ToolAnnotations(
         read_only_hint=False,
         destructive_hint=True,
@@ -29,7 +39,7 @@ def veos_import_extension(osa_path: str, json_path: str) -> CallToolResult:
     name="veos_get_cosim_docs",
     title="Get VEOS CoSim documentation",
     description="Returns VEOS CoSimulation interface documentation. DsVeosCoSim instances are imported from JSON as part of a veos_import_extension. "
-    "This tool returns the JSON schema files and the link to the GitHub documentation",
+    "This tool returns the JSON schema files and the link to the GitHub documentation as a short text. No preconditions.",
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -54,7 +64,7 @@ def veos_get_cosim_docs() -> CallToolResult:
     name="veos_get_qemu_docs",
     title="Get VEOS Qemu extension documentation",
     description="Returns VEOS Qemu extension documentation. DsVeosQemu instances are imported from JSON as part of a veos_import_extension. "
-    "This tool returns the JSON schema files",
+    "This tool returns the JSON schema files as a short text. No preconditions.",
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -78,7 +88,10 @@ def veos_get_qemu_docs() -> CallToolResult:
 @mcp.tool(
     name="veos_get_hsil_docs",
     title="Get VEOS HSIL CoSim documentation",
-    description=("Returns the installed HSIL configuration schema path and concise guidance on the standard JSON structure."),
+    description=(
+        "Returns the installed HSIL configuration schema path and concise guidance on the standard JSON structure as a short text, "
+        "for use with veos_import_hsil_config. No preconditions."
+    ),
     annotations=ToolAnnotations(
         read_only_hint=True,
         destructive_hint=False,
@@ -114,10 +127,9 @@ def veos_get_hsil_docs() -> CallToolResult:
     name="veos_import_hsil_config",
     title="Import an HSIL configuration",
     description=(
-        "Imports an HSIL configuration JSON file into an OSA file. "
-        "Returns the VEOS CLI result. "
+        "Imports an HSIL configuration JSON file into an existing OSA file. Get the schema via veos_get_hsil_docs first. "
         "Modifies the OSA in place and may replace an existing same-named extension; copy the OSA first if it must be preserved. "
-        "Does not verify connections or load or start a simulation."
+        "Does not verify connections or load or start a simulation. " + CLI_RESULT_DESCRIPTION
     ),
     annotations=ToolAnnotations(
         read_only_hint=False,
