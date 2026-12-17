@@ -5,7 +5,7 @@ from typing import Annotated
 import anyio
 from anyio import to_thread
 from mcp.server.mcpserver import Context
-from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import Field
 
 from veos_mcp.models.cli_command_result import CliCommandResult
@@ -13,43 +13,9 @@ from veos_mcp.runtime import (
     CLI_RESULT_DESCRIPTION,
     create_command_result_response_error,
     create_command_result_response_success,
-    create_error_response,
     get_cli,
     mcp,
 )
-
-
-@mcp.tool(
-    name="veos_get_build_import_config_schema",
-    title="Get Build Import Config Schema",
-    description="Returns guidance text and the path of the build/import config schema for configuring the build/import of container/model. "
-    "The build yaml file has to be placed next to the container (fmu/sic/bsc/ssp). Requires VEOS 26-B or newer, "
-    "otherwise returns structured content with Type PermanentError and a Message.",
-    annotations=ToolAnnotations(
-        read_only_hint=True,
-        destructive_hint=False,
-        idempotent_hint=True,
-        open_world_hint=False,
-    ),
-)
-def veos_get_build_import_config_schema() -> CallToolResult:
-    cli = get_cli()
-
-    if cli.get_installation().year < 2026 or (cli.get_installation().year == 2026 and cli.get_installation().release == "A"):
-        return create_error_response(
-            f"Schema support from release VEOS 26-B. For older releases use {cli.get_installation().bin_path / 'veos-build'} --help directly."
-        )
-
-    context = TextContent(
-        text="The yaml file should be placed next to the container (fmu/sic/bsc/ssp) as a <container>.icfg.yaml file, <container>.icfg.yaml is also accepted. "
-        "Naming convention: Controller.fmu Controller.fmu.icfg.yaml"
-        "If and only if multiple config build files for same containter are needed, specify a config_identifier for the veos_build_system tool call by following this naming:"
-        " <container>.<identifier>.icfg.yaml. If no yaml is provided, the build/import will use the default VEOS configurations, "
-        "same for missing properties within the schema. Prefer to only set the necessary properties that are explicitly defined/requested by the user."
-    )
-    path = TextContent(text=f"{cli.get_installation().schema_path / 'import-config.schema.json'}")
-
-    return CallToolResult(is_error=False, content=[context, path])
 
 
 @mcp.tool(
@@ -68,14 +34,14 @@ def veos_get_simulation_targets() -> CallToolResult:
     cli = get_cli()
     command_result = cli.run_target("list")
     if not command_result.success:
-        return create_command_result_response_error(command_result, "")
+        return create_command_result_response_error(command_result, "Failed to retrieve simulation targets.")
     return create_command_result_response_success(command_result)
 
 
 @mcp.tool(
     name="veos_build_system",
     title="Building an osa file describing the simulation system",
-    description="Tool for building/importing models into one simulation system, described as an osa file. See veos_get_build_import_config_schema for any non-default build configuration. "
+    description='Tool for building/importing models into one simulation system, described as an osa file. See veos_get_docs(topic="build_import_config") for any non-default build configuration. '
     "Extensions like Qemu or CoSim need to be imported separately with veos_import_extension; HSIL configurations with veos_import_hsil_config. "
     "Preconditions: all model/container files exist; an optional <container>.icfg.yaml lies next to its container. "
     "If target_osa_path already exists, the models are built into the existing osa file; a repeated call builds them into it again. "

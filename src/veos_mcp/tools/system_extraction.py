@@ -22,7 +22,7 @@ from veos_mcp.runtime import (
     description=(
         "Exports the complete data model of the given VEOS osa simulation system (VPUs, ports, signals, "
         "bus clusters, signals/bus connections, etc.) as a pretty-printed JSON file. You can get the schema with "
-        "the veos_get_data_model_schema. The data model can be very large, "
+        'veos_get_docs(topic="data_model"). The data model can be very large, '
         "so it is written to a new unique file in the VEOS MCP server's temp directory instead of being returned. "
         "Read or search the file in parts afterwards. Precondition: osa_path points to an existing osa file. "
         "On success, structured content contains the JsonFilePath of the "

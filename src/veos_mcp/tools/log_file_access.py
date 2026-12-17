@@ -21,7 +21,10 @@ from veos_mcp.runtime import (
     name="veos_list_all_available_log_files",
     title="List all available VEOS log files",
     description=(
-        "Lists all available VEOS log files, including both bus log files (pcapng) and simulation log files. "
+        "Lists all available VEOS log files, including both bus log files (pcapng) and simulation log files, "
+        "produced by the currently loaded or most recent simulation run on the active VEOS simulator "
+        "(implicit active target). Call veos_get_status to query the active simulator host, logging configuration, "
+        "and state. "
         "Log files exist only if bus_log or sim_log was enabled via veos_apply_config before veos_load, and are finalized after veos_stop. "
         "Structured content includes a CommandResultCode value for the execution of the underlying VEOS process: ok, "
         "process_failed, process_start_failed, or process_timed_out. It also includes its exit code, Stdout, and Stderr."
@@ -45,9 +48,11 @@ def veos_list_all_available_log_files() -> CallToolResult:
     name="veos_get_log_file",
     title="Gets the path to a VEOS log file",
     description=(
-        "Downloads a specified VEOS log file, which can be either a bus log file (pcapng) or a simulation log file, "
-        "to a unique file in the VEOS MCP server's temp directory. Call veos_list_all_available_log_files to get the "
-        "list of available log files first. On success, structured content contains the LogFilePath and SizeBytes. "
+        "Downloads a specified VEOS log file (bus log pcapng or simulation log) from the currently loaded or most "
+        "recent simulation run on the active VEOS simulator (implicit active target) to a unique file in the VEOS "
+        "MCP server's temp directory. Call veos_get_status to query the active simulator host, logging configuration, "
+        "and state, and call veos_list_all_available_log_files to get the list of available log files first. "
+        "On success, structured content contains the LogFilePath and SizeBytes. "
         + CLI_FAILURE_DESCRIPTION
         + " "
         + PERMANENT_ERROR_DESCRIPTION

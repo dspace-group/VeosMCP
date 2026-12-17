@@ -1,6 +1,6 @@
 """MCP tools for editing VEOS model signal connections."""
 
-from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from mcp.types import CallToolResult, ToolAnnotations
 
 from veos_mcp.runtime import (
     CLI_RESULT_DESCRIPTION,
@@ -12,38 +12,10 @@ from veos_mcp.runtime import (
 
 
 @mcp.tool(
-    name="veos_get_data_model_schema",
-    title="Get general schema file describing the structure of VEOS osa data model and how the JSON modifications work.",
-    description=(
-        "Returns the schema file path as a short text. No preconditions; this tool does not fail. veos_get_full_simulation_system_data_model returns a JSON confirming "
-        "/definitions/ExecutableApplication and veos_modify_system expects a JSON confirming definitions/ModifyVerbJsonInput "
-        "Each array for the modify JSON can use one of these general command shapes: "
-        "-set- changes an existing element; -add- adds communication packages or bus clusters; "
-        "-remove- removes VPUs, elements or signal connections; -connect- creates connections and can enable automatic "
-        "connection; -import- imports an OSA and can optionally select VPUs. See the schema for the exact properties "
-        "and supported command forms."
-    ),
-    annotations=ToolAnnotations(
-        read_only_hint=True,
-        destructive_hint=False,
-        idempotent_hint=True,
-        open_world_hint=False,
-    ),
-)
-def veos_get_data_model_schema() -> CallToolResult:
-    cli = get_cli()
-
-    context = TextContent(text="")
-    path = TextContent(text=f"{cli.get_installation().schema_path / 'veos-model.schema.json'}")
-
-    return CallToolResult(is_error=False, content=[context, path])
-
-
-@mcp.tool(
     name="veos_modify_system",
     title="Modify the VEOS simulation system via a JSON file.",
     description=(
-        "Applies the modifications from a JSON file to an existing VEOS osa file in place. Get the schema via veos_get_data_model_schema "
+        'Applies the modifications from a JSON file to an existing VEOS osa file in place. Get the schema via veos_get_docs(topic="data_model") '
         "first. A repeated call applies all modifications again to the already modified osa file. " + CLI_RESULT_DESCRIPTION
     ),
     annotations=ToolAnnotations(

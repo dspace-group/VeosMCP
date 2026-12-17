@@ -27,13 +27,9 @@ def test_list_all_tools() -> None:
         "veos_apply_config",
         "veos_build_system",
         "veos_get_all_signals_and_ports",
-        "veos_get_build_import_config_schema",
-        "veos_get_cosim_docs",
-        "veos_get_data_model_schema",
+        "veos_get_docs",
         "veos_get_full_simulation_system_data_model",
-        "veos_get_hsil_docs",
         "veos_get_log_file",
-        "veos_get_qemu_docs",
         "veos_get_simulation_targets",
         "veos_get_status",
         "veos_import_extension",
@@ -102,3 +98,23 @@ def test_unknown_tool_argument_is_rejected() -> None:
     text = cast(TextContent, result.content[0]).text
     assert "unknown_param" in text
     assert "Extra inputs are not permitted" in text
+
+
+def test_veos_get_docs_exposes_topic_enum_and_rejects_invalid_topic() -> None:
+    """Test that veos_get_docs declares the expected topic enum and rejects unknown topics."""
+
+    async def inspect_and_call() -> tuple[list[str], CallToolResult]:
+        async with stdio_client(create_server_params()) as (read, write), ClientSession(read, write) as session:
+            await session.initialize()
+            tools = await session.list_tools()
+            docs_tool = next(tool for tool in tools.tools if tool.name == "veos_get_docs")
+            topic_enum = docs_tool.input_schema["properties"]["topic"]["enum"]
+            invalid_result = await session.call_tool("veos_get_docs", {"topic": "unknown_topic"})
+            return topic_enum, invalid_result
+
+    topic_enum, invalid_result = asyncio.run(inspect_and_call())
+
+    assert topic_enum == ["cosim", "qemu", "hsil", "build_import_config", "data_model"]
+    assert invalid_result.is_error
+    text = cast(TextContent, invalid_result.content[0]).text
+    assert "topic" in text

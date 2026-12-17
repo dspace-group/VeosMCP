@@ -123,6 +123,18 @@ The following example prompts show how you can interact with the VEOS MCP server
 > Full list of tools, titles, and parameters. Tool descriptions might be abbreviated here, for full tool descriptions either use the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) or check the source code directly under [src/veos_mcp/tools](src/veos_mcp/tools).
 
 <details>
+<summary><b>Documentation</b></summary>
+
+- **veos_get_docs**
+  - Title: Get VEOS documentation and JSON schemas
+  - Description: Returns installed VEOS JSON schema file paths and concise format guidance for the requested topic (`cosim`, `qemu`, `hsil`, `build_import_config`, or `data_model`). `build_import_config` requires VEOS 26-B or newer.
+  - Parameters:
+    - `topic` (`"cosim" | "qemu" | "hsil" | "build_import_config" | "data_model"`): Documentation topic to retrieve.
+  - Read-only: **true**
+
+</details>
+
+<details>
 <summary><b>Log File Access</b></summary>
 
 - **veos_list_all_available_log_files**
@@ -185,12 +197,6 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>System Build</b></summary>
 
-- **veos_get_build_import_config_schema**
-  - Title: Get Build Import Config Schema
-  - Description: Returns the path to the schema for configuring model/container build and import operations. Build configuration is supported from VEOS 26-B and is supplied in an `.icfg.yaml` file next to the FMU, SIC, BSC, or SSP container.
-  - Parameters: None
-  - Read-only: **true**
-
 - **veos_get_simulation_targets**
   - Title: Get all build/import targets for the build, and the currently set default.
   - Description: Lists all available simulation targets for model build and import operations and identifies the currently configured default target.
@@ -199,7 +205,7 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 - **veos_build_system**
   - Title: Building an osa file describing the simulation system
-  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_import_extension` and HSIL configurations with `veos_import_hsil_config`.
+  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_docs(topic="build_import_config")` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_import_extension` and HSIL configurations with `veos_import_hsil_config`.
   - Parameters:
     - `target_osa_path` (string): Path of the osa simulation system file to create.
     - `models` (array of strings): Paths of the models or containers to build or import.
@@ -221,25 +227,7 @@ The following example prompts show how you can interact with the VEOS MCP server
     - `json_path` (string): Path to the JSON configuration file describing the extension.
   - Read-only: **false**
 
-  Use `veos_get_cosim_docs` or `veos_get_qemu_docs` for the relevant schema and documentation before importing.
-
-- **veos_get_cosim_docs**
-  - Title: Get VEOS CoSim documentation
-  - Description: Returns the VEOS CoSimulation schema file paths and a link to the GitHub documentation. Use this documentation for `DsVeosCoSim` instances imported with `veos_import_extension`.
-  - Parameters: None
-  - Read-only: **true**
-
-- **veos_get_qemu_docs**
-  - Title: Get VEOS Qemu extension documentation
-  - Description: Returns the schema file paths for `DsVeosQemu` extensions imported with `veos_import_extension`.
-  - Parameters: None
-  - Read-only: **true**
-
-- **veos_get_hsil_docs**
-  - Title: Get VEOS HSIL CoSim documentation
-  - Description: Returns the installed HSIL configuration schema file path and guidance on the JSON structure, including per-topic QoS settings, `accessPoint` paths, and `published` and `subscribed` groups.
-  - Parameters: None
-  - Read-only: **true**
+  Use `veos_get_docs(topic="cosim")` or `veos_get_docs(topic="qemu")` for the relevant schema and documentation before importing.
 
 - **veos_import_hsil_config**
   - Title: Import an HSIL configuration
@@ -249,7 +237,7 @@ The following example prompts show how you can interact with the VEOS MCP server
     - `hsil_json_path` (string): Path to the HSIL configuration JSON file without a top-level `Type` property.
   - Read-only: **false**
 
-  Use `veos_get_hsil_docs` for the schema and JSON format guidance before importing.
+  Use `veos_get_docs(topic="hsil")` for the schema and JSON format guidance before importing.
 
 </details>
 
@@ -258,7 +246,7 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 - **veos_get_full_simulation_system_data_model**
   - Title: Export the full VEOS simulation system data model to a JSON file
-  - Description: Exports the complete data model of the given VEOS osa simulation system to a unique, pretty-printed JSON file in the VEOS MCP server's temp directory. Use `veos_get_data_model_schema` to get the data model schema.
+  - Description: Exports the complete data model of the given VEOS osa simulation system to a unique, pretty-printed JSON file in the VEOS MCP server's temp directory. Use `veos_get_docs(topic="data_model")` to get the data model schema.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to export.
   - Result: Structured content includes `JsonFilePath` and `SizeBytes` for the exported data model.
@@ -276,15 +264,9 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>System Modification</b></summary>
 
-- **veos_get_data_model_schema**
-  - Title: Get general schema file describing the structure of VEOS osa data model and how the JSON modifications work.
-  - Description: Returns the path to the schema that describes the VEOS osa data model and the JSON command shapes accepted by `veos_modify_system`.
-  - Parameters: None
-  - Read-only: **true**
-
 - **veos_modify_system**
   - Title: Modify the VEOS simulation system via a JSON file.
-  - Description: Applies modifications from a JSON file to a VEOS osa simulation system. Use `veos_get_data_model_schema` to get the modification schema first.
+  - Description: Applies modifications from a JSON file to a VEOS osa simulation system. Use `veos_get_docs(topic="data_model")` to get the modification schema first.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to modify.
     - `modification_json_path` (string): Path to the JSON file containing the modifications.
