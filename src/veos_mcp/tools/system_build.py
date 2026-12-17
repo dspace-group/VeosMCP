@@ -1,9 +1,9 @@
 """MCP tools for system/osa file build."""
 
+import logging
 from typing import Annotated
 
 import anyio
-from anyio import to_thread
 from mcp.server.mcpserver import Context
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 from pydantic import Field
@@ -16,7 +16,10 @@ from veos_mcp.runtime import (
     create_error_response,
     get_cli,
     mcp,
+    run_cancellable_command,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @mcp.tool(
@@ -131,23 +134,38 @@ async def veos_build_system(
 
     async def report_build_heartbeat(ctx: Context) -> None:
         heartbeat_counter = 0
-        while True:
-            await ctx.report_progress(progress=heartbeat_counter, message="Build in progress.")
-            heartbeat_counter += 1
-            await anyio.sleep(15)
+        try:
+            while True:
+                logger.debug("Reporting build progress heartbeat #%d for %s", heartbeat_counter, target_osa_path)
+                await ctx.report_progress(progress=heartbeat_counter, message="Build in progress.")
+                heartbeat_counter += 1
+                await anyio.sleep(15)
+        except anyio.get_cancelled_exc_class():
+            logger.debug("Stopped build progress heartbeat for %s after %d heartbeats", target_osa_path, heartbeat_counter)
+            raise
 
     cli = get_cli()
 
     async def run_build_with_heartbeat() -> CliCommandResult:
         result: CliCommandResult | None = None
+        logger.info("Starting veos_build_system for %s with models=%s", target_osa_path, models)
         async with anyio.create_task_group() as task_group:
             task_group.start_soon(report_build_heartbeat, ctx)
             try:
-                result = await to_thread.run_sync(cli.run_build, *build_cli_arguments)
+                result = await run_cancellable_command(cli.run_build, *build_cli_arguments)
+            except anyio.get_cancelled_exc_class():
+                logger.warning("veos_build_system cancelled for %s", target_osa_path)
+                raise
             finally:
                 task_group.cancel_scope.cancel()
         if result is None:
             raise RuntimeError("VEOS build completed without a command result.")
+        logger.info(
+            "Finished veos_build_system for %s (success=%s, exit_code=%s)",
+            target_osa_path,
+            result.success,
+            result.exit_code,
+        )
         return result
 
     command_result = await run_build_with_heartbeat()

@@ -3,10 +3,14 @@
 import os
 import sys
 import tempfile
+from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
+from threading import Event
 from typing import IO
 
+import anyio
+from anyio import to_thread
 from mcp.server import MCPServer
 from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
 from mcp.types import CallToolResult, TextContent
@@ -38,6 +42,7 @@ mcp = MCPServer(
     name="VEOS MCP Server",
     version=version("veos-mcp"),
     instructions="Tools for controlling the dSPACE VEOS simulator.",
+    log_level="DEBUG",
 )
 
 _veos_cli: VeosCli | None = None
@@ -78,6 +83,33 @@ def get_cli() -> VeosCli:
     if _veos_cli is None:
         raise RuntimeError("VEOS CLI is not configured.")
     return _veos_cli
+
+
+async def run_cancellable_command(
+    command: Callable[..., CliCommandResult],
+    *arguments: str,
+) -> CliCommandResult:
+    """Run a blocking VEOS CLI command in a worker thread and cancel its subprocess on task cancellation."""
+    cancel_event = Event()
+    started = False
+    finished = Event()
+
+    def _run() -> CliCommandResult:
+        nonlocal started
+        started = True
+        try:
+            return command(*arguments, cancel_event=cancel_event)
+        finally:
+            finished.set()
+
+    try:
+        return await to_thread.run_sync(_run, abandon_on_cancel=True)
+    except anyio.get_cancelled_exc_class():
+        cancel_event.set()
+        if started:
+            with anyio.CancelScope(shield=True):
+                await to_thread.run_sync(finished.wait, 5.0)
+        raise
 
 
 def _create_error(
