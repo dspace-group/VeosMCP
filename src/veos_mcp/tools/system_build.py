@@ -20,8 +20,8 @@ from veos_mcp.runtime import (
 
 @mcp.tool(
     name="veos_get_simulation_targets",
-    title="Get all build/import targets for the build, and the currently set default.",
-    description="Lists all available simulation targets (compiler, target architecture, OS, ...) for model build and import operations and identifies the currently configured default target. No preconditions. "
+    title="List Build Targets",
+    description="Lists all available build targets (compiler, target architecture, OS, ...) for model build and import operations and identifies the currently configured default build target. No preconditions. "
     + CLI_RESULT_DESCRIPTION,
     annotations=ToolAnnotations(
         read_only_hint=True,
@@ -34,13 +34,13 @@ def veos_get_simulation_targets() -> CallToolResult:
     cli = get_cli()
     command_result = cli.run_target("list")
     if not command_result.success:
-        return create_command_result_response_error(command_result, "Failed to retrieve simulation targets.")
+        return create_command_result_response_error(command_result, "Failed to retrieve build targets.")
     return create_command_result_response_success(command_result)
 
 
 @mcp.tool(
     name="veos_build_system",
-    title="Building an osa file describing the simulation system",
+    title="Build Simulation System",
     description='Tool for building/importing models into one simulation system, described as an osa file. See veos_get_docs(topic="build_import_config") for any non-default build configuration. '
     "Extensions like Qemu or CoSim need to be imported separately with veos_import_extension; HSIL configurations with veos_import_hsil_config. "
     "Preconditions: all model/container files exist; an optional <container>.icfg.yaml lies next to its container. "

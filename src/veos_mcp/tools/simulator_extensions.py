@@ -13,7 +13,7 @@ from veos_mcp.runtime import (
 
 @mcp.tool(
     name="veos_import_extension",
-    title="Import VEOS extension",
+    title="Import Simulator Extension",
     description=(
         "Imports a VEOS extension (VEOS CoSim, Qemu) from a JSON file into an existing OSA file in place. For standard HSIL JSON, use "
         'veos_import_hsil_config. Get the JSON schema via veos_get_docs(topic="cosim") or veos_get_docs(topic="qemu") first. A repeated call imports the '
@@ -37,7 +37,7 @@ def veos_import_extension(osa_path: str, json_path: str) -> CallToolResult:
 
 @mcp.tool(
     name="veos_import_hsil_config",
-    title="Import an HSIL configuration",
+    title="Import HSIL Configuration",
     description=(
         'Imports an HSIL configuration JSON file into an existing OSA file. Get the schema via veos_get_docs(topic="hsil") first. '
         "Modifies the OSA in place and may replace an existing same-named extension; copy the OSA first if it must be preserved. "

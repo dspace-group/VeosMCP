@@ -18,7 +18,7 @@ from veos_mcp.runtime import (
 
 @mcp.tool(
     name="veos_get_full_simulation_system_data_model",
-    title="Export the full VEOS simulation system data model to a JSON file",
+    title="Export Simulation System Data Model",
     description=(
         "Exports the complete data model of the given VEOS osa simulation system (VPUs, ports, signals, "
         "bus clusters, signals/bus connections, etc.) as a pretty-printed JSON file. You can get the schema with "
@@ -67,10 +67,10 @@ def veos_get_full_simulation_system_data_model(osa_path: str) -> CallToolResult:
 
 @mcp.tool(
     name="veos_get_all_signals_and_ports",
-    title="Get a list of signals/ports from the VEOS osa simulation system",
+    title="List Signals and Ports",
     description=(
-        "Gets the list of available signals/ports from the given osa file and existing connections between them."
-        "This is a short-cut tool instead of needing to parse the full data-model via veos_get_full_simulation_system_data_model."
+        "Gets the list of available signals/ports from the given osa file and existing connections between them. "
+        "This is a short-cut tool instead of needing to parse the full data-model via veos_get_full_simulation_system_data_model. "
         "Signals and ports are often used interchangeably in the context of the VEOS simulation system. "
         "Signals are either output or input ports, and each port has a specific data type. An output port/signal "
         "represents a signal that is produced by a component in the simulation and can be connected to multiple input "

@@ -17,7 +17,7 @@ DocTopic = Literal["cosim", "qemu", "hsil", "build_import_config", "data_model"]
 
 @mcp.tool(
     name="veos_get_docs",
-    title="Get VEOS documentation and JSON schemas",
+    title="Get VEOS Documentation and JSON Schemas",
     description=(
         "Returns installed VEOS JSON schema file paths and concise format guidance for the requested topic: "
         "'cosim' (DsVeosCoSim extension for veos_import_extension), "
@@ -87,8 +87,8 @@ def veos_get_docs(
         context = TextContent(
             type="text",
             text="The yaml file should be placed next to the container (fmu/sic/bsc/ssp) as a <container>.icfg.yaml file, <container>.icfg.yaml is also accepted. "
-            "Naming convention: Controller.fmu Controller.fmu.icfg.yaml"
-            "If and only if multiple config build files for same containter are needed, specify a config_identifier for the veos_build_system tool call by following this naming:"
+            "Naming convention: Controller.fmu Controller.fmu.icfg.yaml. "
+            "If and only if multiple config build files for same container are needed, specify a config_identifier for the veos_build_system tool call by following this naming:"
             " <container>.<identifier>.icfg.yaml. If no yaml is provided, the build/import will use the default VEOS configurations, "
             "same for missing properties within the schema. Prefer to only set the necessary properties that are explicitly defined/requested by the user.",
         )
@@ -100,7 +100,7 @@ def veos_get_docs(
             type="text",
             text=(
                 "veos_get_full_simulation_system_data_model returns a JSON conforming to /definitions/ExecutableApplication "
-                "and veos_modify_system expects a JSON conforming to definitions/ModifyVerbJsonInput. "
+                "and veos_modify_system expects a JSON conforming to /definitions/ModifyVerbJsonInput. "
                 "Each array for the modify JSON can use one of these general command shapes: "
                 "-set- changes an existing element; -add- adds communication packages or bus clusters; "
                 "-remove- removes VPUs, elements or signal connections; -connect- creates connections and can enable automatic "

@@ -12,15 +12,15 @@ from veos_mcp.runtime import (
 
 @mcp.tool(
     name="veos_get_status",
-    title="Get VEOS Simulator Status Info",
+    title="Get Simulator Status",
     description=(
-        "Queries the currently active VEOS simulator target (the implicit target used by veos_load, veos_start, "
+        "Queries the configured VEOS simulator (the implicit simulator used by veos_load, veos_start, "
         "veos_stop, veos_apply_config, and the log file tools) and returns its live status information in Stdout as "
         "key-value properties. Returned details include simulator host info (Host_IpAddress, Host_HostName, "
         "Host_Version, Host_InstallationPath), current configuration (Config_PauseTime, Config_StopTime, "
         "Config_StepTime, Config_AccelerationFactor, Config_BusLog, Config_SimLog, Config_XcpLog, "
-        "Config_EventTracing), simulator State, timing (SimulationTime, ElapsedTime), and—when a simulation model is "
-        "loaded—the loaded application details including Application_Name, Application_FilePath (the loaded .osa file "
+        "Config_EventTracing), simulator State, timing (SimulationTime, ElapsedTime), and, when a simulation model is "
+        "loaded, the loaded application details including Application_Name, Application_FilePath (the loaded .osa file "
         "path), and loaded component metadata. State can be one "
         "of: Unloaded, Stopped, Running, Paused, Terminated. This also resembles the typical VEOS workflow. "
         "VEOS starts in Unloaded state. From there, you can load a model (.osa file), which transitions it to state "
@@ -48,11 +48,11 @@ def veos_get_status() -> CallToolResult:
 
 @mcp.tool(
     name="veos_load",
-    title="Load .osa simulation model into VEOS",
+    title="Load Simulation Model",
     description=(
-        "Loads a simulation model specified by an osa file as the single active simulation system on the active VEOS "
-        "simulator (replacing any previously loaded system). Call veos_get_status to query the active simulator host, "
-        "configuration, and state. If successful, this transitions "
+        "Loads a simulation model specified by an osa file as the single active simulation system on the configured "
+        "VEOS simulator (replacing any previously loaded system). Call veos_get_status to query the simulator host, "
+        "loaded .osa model, configuration, and state. If successful, this transitions "
         "the simulator to the Stopped state. If the simulation is already loaded and in Stopped state, the state "
         "remains unchanged. If load fails, the simulator switches to the Terminated state. "
         "Precondition: osa_path points to an existing osa file, e.g. built with veos_build_system. "
@@ -79,10 +79,11 @@ def veos_load(osa_path: str) -> CallToolResult:
 
 @mcp.tool(
     name="veos_start",
-    title="Start VEOS simulation",
+    title="Start Simulation",
     description=(
-        "Starts the simulation system currently loaded on the active VEOS simulator (implicit active target). "
-        "Call veos_get_status to inspect the active simulator host, configuration, and state. "
+        "Starts the simulation system currently loaded on the configured VEOS simulator. "
+        "Acts implicitly on the currently loaded simulation system; call veos_get_status to inspect the simulator "
+        "host, loaded .osa model, configuration, and state. "
         "This transitions the simulator from Stopped or Paused state to Running state. "
         "An osa file must have been successfully loaded beforehand by calling the veos_load tool. If the simulator "
         "state is already Running, the state remains unchanged. Structured content "
@@ -106,10 +107,11 @@ def veos_start() -> CallToolResult:
 
 @mcp.tool(
     name="veos_stop",
-    title="Stop VEOS simulation",
+    title="Stop Simulation",
     description=(
-        "Stops the simulation system currently loaded on the active VEOS simulator (implicit active target). "
-        "Call veos_get_status to inspect the active simulator host, configuration, and state. "
+        "Stops the simulation system currently loaded on the configured VEOS simulator. "
+        "Acts implicitly on the currently loaded simulation system; call veos_get_status to inspect the simulator "
+        "host, loaded .osa model, configuration, and state. "
         "This transitions the simulator from Running or Paused state to Stopped state. "
         "If the simulator is already Stopped, the state remains unchanged. If the simulator is not in a valid state "
         "for stopping the simulation, this tool returns an error message "
@@ -135,10 +137,11 @@ def veos_stop() -> CallToolResult:
 
 @mcp.tool(
     name="veos_apply_config",
-    title="Configure the VEOS simulator",
+    title="Configure Simulator",
     description=(
-        "Sets up and configures the active VEOS simulator without starting the simulation (implicit active target). "
-        "Call veos_get_status to inspect the active simulator host, configuration, and state. "
+        "Sets up and configures the active VEOS simulator without starting the simulation. "
+        "Acts implicitly on the configured VEOS simulator; call veos_get_status to inspect the simulator host, "
+        "loaded .osa model, configuration, and state. "
         "The tool takes configuration parameters such "
         "as stop_time, acceleration_factor, and logging options as input, and returns the result of the operation. "
         "Changes in bus_log and sim_log only take effect if the veos_load tool is executed after this tool call. "

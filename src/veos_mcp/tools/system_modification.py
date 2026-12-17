@@ -13,7 +13,7 @@ from veos_mcp.runtime import (
 
 @mcp.tool(
     name="veos_modify_system",
-    title="Modify the VEOS simulation system via a JSON file.",
+    title="Modify Simulation System",
     description=(
         'Applies the modifications from a JSON file to an existing VEOS osa file in place. Get the schema via veos_get_docs(topic="data_model") '
         "first. A repeated call applies all modifications again to the already modified osa file. " + CLI_RESULT_DESCRIPTION
@@ -35,7 +35,7 @@ def veos_modify_system(osa_path: str, modification_json_path: str) -> CallToolRe
 
 @mcp.tool(
     name="veos_add_signal_connections",
-    title="Connect signals given a JSON file",
+    title="Add Signal Connections",
     description=(
         "Adds signal connections that are specified in a list within the JSON file to the given VEOS osa file. "
         "Preconditions: both files exist and the referenced signals exist in the osa file (see veos_get_all_signals_and_ports). "
@@ -84,7 +84,7 @@ def veos_add_signal_connections(osa_path: str, json_path: str) -> CallToolResult
 
 @mcp.tool(
     name="veos_remove_signal_connections",
-    title="Disconnect signals given in a JSON file",
+    title="Remove Signal Connections",
     description=(
         "Removes signal connections that are specified in a list within the JSON file from the given VEOS osa file. "
         "Preconditions: both files exist and the referenced signals exist in the osa file (see veos_get_all_signals_and_ports). "
