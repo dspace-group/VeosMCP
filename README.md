@@ -33,7 +33,7 @@ This setup works on both Windows and Linux, as long as `uv` is installed and dSP
 
    ```shell
    uv sync   # for minimal setup
-   ````
+   ```
    ```shell
    uv sync --extra dev   # for full developer setup
    ```
@@ -103,16 +103,16 @@ If these arguments are not provided, the VEOS MCP server uses the newest install
 ## Key Features
 
 The VEOS MCP server offers various tools to let agents perform typical VEOS tasks.
-The tools cover a full workflow of bulding the simulation system, configuring it, running the VEOS simulation, and validating the simulation result.
+The tools cover a full workflow of building the simulation system, configuring it, running the VEOS simulation, and validating the simulation result.
 
 The following example prompts show how you can interact with the VEOS MCP server:
 
-- `Import `my.fmu` into `my.osa`, and enable XCP over TCP listening on `127.0.0.1:5555`.`
-- `What signals are unconnected in `my.osa`? Do a best effort matching and connnect them.`
-- `In `my.osa`, create the `CoSim` counterpart to `EngineModel.fmu`.`
-- `Import the HSIL configuration from `hsil.json` into `my.osa`.`
-- `Load `my.osa` and run the simulation for 5 seconds.`
-- `Enable bus logging, then check the bus logs for any TCP transmissions.`
+- "Import `my.fmu` into `my.osa`, and enable XCP over TCP listening on `127.0.0.1:5555`."
+- "What signals are unconnected in `my.osa`? Do a best effort matching and connect them."
+- "In `my.osa`, create the `CoSim` counterpart to `EngineModel.fmu`."
+- "Import the HSIL configuration from `hsil.json` into `my.osa`."
+- "Load `my.osa` and run the simulation for 5 seconds."
+- "Enable bus logging, then check the bus logs for any TCP transmissions."
 
 ![VEOS MCP demo](docs/demo.gif)
 
@@ -123,17 +123,29 @@ The following example prompts show how you can interact with the VEOS MCP server
 > Full list of tools, titles, and parameters. Tool descriptions might be abbreviated here, for full tool descriptions either use the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) or check the source code directly under [src/veos_mcp/tools](src/veos_mcp/tools).
 
 <details>
+<summary><b>Documentation</b></summary>
+
+- **veos_get_docs**
+  - Title: Get VEOS Documentation and JSON Schemas
+  - Description: Returns installed VEOS JSON schema file paths and concise format guidance for the requested topic (`cosim`, `qemu`, `hsil`, `build_import_config`, or `data_model`). `build_import_config` requires VEOS 26-B or newer.
+  - Parameters:
+    - `topic` (`"cosim" | "qemu" | "hsil" | "build_import_config" | "data_model"`): Documentation topic to retrieve.
+  - Read-only: **true**
+
+</details>
+
+<details>
 <summary><b>Log File Access</b></summary>
 
 - **veos_list_all_available_log_files**
-  - Title: List all available VEOS log files
-  - Description: Lists all available VEOS log files, including both bus log files (pcapng) and simulation log files.
+  - Title: List Available Log Files
+  - Description: Lists all available VEOS log files (bus log pcapng and simulation log files) produced by the currently loaded or most recent simulation run on the configured VEOS simulator. Call `veos_get_status` to query the simulator host, loaded `.osa` model, logging configuration, and state.
   - Parameters: None
   - Read-only: **true**
 
 - **veos_get_log_file**
-  - Title: Gets the path to a VEOS log file
-  - Description: Downloads a specified VEOS log file, which can be either a bus log file (pcapng) or a simulation log file, to a unique file in the VEOS MCP server's temp directory. Call `veos_list_all_available_log_files` to get the list of available log files first.
+  - Title: Get Log File Path
+  - Description: Downloads a specified VEOS log file (bus log pcapng or simulation log) from the currently loaded or most recent simulation run on the configured VEOS simulator to a unique file in the VEOS MCP server's temp directory. Call `veos_get_status` to query the simulator host and loaded `.osa` model, and `veos_list_all_available_log_files` to list available log files first.
   - Parameters:
     - `log_file_name` (string): Name of the VEOS log file to download.
   - Result: Structured content includes `LogFileName`, `LogFilePath`, and `SizeBytes` for the downloaded file.
@@ -144,34 +156,34 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>Simulator Control</b></summary>
 
-- **veos_status_info**
-  - Title: Get VEOS Simulator Status Info
-  - Description: Gets the current status information of the VEOS simulator, including the simulator state. State can be one of: Unloaded, Stopped, Running, Paused, Terminated.
+- **veos_get_status**
+  - Title: Get Simulator Status
+  - Description: Queries the configured VEOS simulator and returns live status properties including host info (`Host_IpAddress`, `Host_HostName`, `Host_Version`, `Host_InstallationPath`), current configuration (`Config_*`), simulator `State` (`Unloaded`, `Stopped`, `Running`, `Paused`, `Terminated`), timing (`SimulationTime`, `ElapsedTime`), and, when a model is loaded, `Application_Name`, `Application_FilePath` (the loaded `.osa` path), and component metadata.
   - Parameters: None
   - Read-only: **true**
 
 - **veos_load**
-  - Title: Load .osa simulation model into VEOS
-  - Description: Loads a simulation model specified by an osa file into the VEOS simulator. If successful, this transitions the simulator to the Stopped state.
+  - Title: Load Simulation Model
+  - Description: Loads a simulation model specified by an osa file as the single active simulation system on the configured VEOS simulator (replacing any previously loaded system). If successful, this transitions the simulator to the Stopped state.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to load into VEOS.
   - Read-only: **false**
 
 - **veos_start**
-  - Title: Start VEOS simulation
-  - Description: Starts the VEOS simulation. This transitions the simulator from Stopped or Paused state to Running state.
+  - Title: Start Simulation
+  - Description: Starts the simulation system currently loaded on the configured VEOS simulator. This transitions the simulator from Stopped or Paused state to Running state. Call `veos_get_status` to inspect the simulator host, loaded `.osa` model, configuration, and state.
   - Parameters: None
   - Read-only: **false**
 
 - **veos_stop**
-  - Title: Stop VEOS simulation
-  - Description: Stops the VEOS simulation. This transitions the simulator from Running or Paused state to Stopped state.
+  - Title: Stop Simulation
+  - Description: Stops the simulation system currently loaded on the configured VEOS simulator. This transitions the simulator from Running or Paused state to Stopped state. Call `veos_get_status` to inspect the simulator host, loaded `.osa` model, configuration, and state.
   - Parameters: None
   - Read-only: **false**
 
 - **veos_apply_config**
-  - Title: Configure the VEOS simulator
-  - Description: Sets up and configures the VEOS simulation without starting it. Any parameter omitted from the tool call is left unchanged in the VEOS configuration.
+  - Title: Configure Simulator
+  - Description: Sets up and configures the active VEOS simulator without starting the simulation. Any parameter omitted from the tool call is left unchanged in the VEOS configuration. Call `veos_get_status` to inspect the simulator host, loaded `.osa` model, configuration, and state.
   - Parameters:
     - `stop_time` (string, optional): Desired stop time for the simulation in seconds of SimulationTime. If omitted, the existing stop time configuration is left unchanged.
     - `acceleration_factor` (string, optional): Simulation acceleration factor. `Infinity` or `0` means as fast as possible; `1` means real-time speed. If omitted, the existing acceleration factor is left unchanged.
@@ -185,21 +197,15 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>System Build</b></summary>
 
-- **veos_get_build_import_config_schema**
-  - Title: Get Build Import Config Schema
-  - Description: Returns the path to the schema for configuring model/container build and import operations. Build configuration is supported from VEOS 26-B and is supplied in an `.icfg.yaml` file next to the FMU, SIC, BSC, or SSP container.
-  - Parameters: None
-  - Read-only: **true**
-
 - **veos_get_simulation_targets**
-  - Title: Get all build/import targets for the build, and the currently set default.
-  - Description: Lists all available simulation targets for model build and import operations and identifies the currently configured default target.
+  - Title: List Build Targets
+  - Description: Lists all available build targets for model build and import operations and identifies the currently configured default build target.
   - Parameters: None
   - Read-only: **true**
 
-- **veos_system_build**
-  - Title: Building an osa file describing the simulation system
-  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_build_import_config_schema` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_extension_import` and HSIL configurations with `veos_import_hsil_config`.
+- **veos_build_system**
+  - Title: Build Simulation System
+  - Description: Builds or imports one or more models into a simulation system described by an osa file. Use `veos_get_docs(topic="build_import_config")` for non-default build configuration. Import CoSim and Qemu extensions separately with `veos_import_extension` and HSIL configurations with `veos_import_hsil_config`.
   - Parameters:
     - `target_osa_path` (string): Path of the osa simulation system file to create.
     - `models` (array of strings): Paths of the models or containers to build or import.
@@ -213,43 +219,25 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>Simulator Extension</b></summary>
 
-- **veos_extension_import**
-  - Title: Import VEOS extension
+- **veos_import_extension**
+  - Title: Import Simulator Extension
   - Description: Imports a VEOS CoSim or Qemu extension into an osa file. For HSIL configurations, use `veos_import_hsil_config`.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation system file to update.
     - `json_path` (string): Path to the JSON configuration file describing the extension.
   - Read-only: **false**
 
-  Use `veos_get_cosim_docs` or `veos_get_qemu_docs` for the relevant schema and documentation before importing.
-
-- **veos_get_cosim_docs**
-  - Title: Get VEOS CoSim documentation
-  - Description: Returns the VEOS CoSimulation schema file paths and a link to the GitHub documentation. Use this documentation for `DsVeosCoSim` instances imported with `veos_extension_import`.
-  - Parameters: None
-  - Read-only: **true**
-
-- **veos_get_qemu_docs**
-  - Title: Get VEOS Qemu extension documentation
-  - Description: Returns the schema file paths and GitHub documentation reference for `DsVeosQemu` extensions imported with `veos_extension_import`.
-  - Parameters: None
-  - Read-only: **true**
-
-- **veos_get_hsil_docs**
-  - Title: Get VEOS HSIL CoSim documentation
-  - Description: Returns the installed HSIL configuration schema file path and guidance on the JSON structure, including per-topic QoS settings, `accessPoint` paths, and `published` and `subscribed` groups.
-  - Parameters: None
-  - Read-only: **true**
+  Use `veos_get_docs(topic="cosim")` or `veos_get_docs(topic="qemu")` for the relevant schema and documentation before importing.
 
 - **veos_import_hsil_config**
-  - Title: Import an HSIL configuration
+  - Title: Import HSIL Configuration
   - Description: Imports an HSIL configuration into an existing osa file in place and may replace an extension with the same name. Does not verify connections or load or start a simulation.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation system file to update.
     - `hsil_json_path` (string): Path to the HSIL configuration JSON file without a top-level `Type` property.
   - Read-only: **false**
 
-  Use `veos_get_hsil_docs` for the schema and JSON format guidance before importing.
+  Use `veos_get_docs(topic="hsil")` for the schema and JSON format guidance before importing.
 
 </details>
 
@@ -257,15 +245,15 @@ The following example prompts show how you can interact with the VEOS MCP server
 <summary><b>System Extraction</b></summary>
 
 - **veos_get_full_simulation_system_data_model**
-  - Title: Export the full VEOS simulation system data model to a JSON file
-  - Description: Exports the complete data model of the given VEOS osa simulation system to a unique, pretty-printed JSON file in the VEOS MCP server's temp directory. Use `veos_get_veos_data_model_and_modify_schema` to get the data model schema.
+  - Title: Export Simulation System Data Model
+  - Description: Exports the complete data model of the given VEOS osa simulation system to a unique, pretty-printed JSON file in the VEOS MCP server's temp directory. Use `veos_get_docs(topic="data_model")` to get the data model schema.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to export.
-  - Result: Structured content includes `JsonFilePath`, `SizeBytes`, and `TopLevelEntries` for the exported data model.
+  - Result: Structured content includes `JsonFilePath` and `SizeBytes` for the exported data model.
   - Read-only: **true**
 
 - **veos_get_all_signals_and_ports**
-  - Title: Get a list of signals/ports from the VEOS osa simulation system
+  - Title: List Signals and Ports
   - Description: Gets the list of available signals/ports from the given osa file and existing connections between them. Signals and ports are often used interchangeably in the context of the VEOS simulation system.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file from which signals, ports, and existing connections are read.
@@ -276,22 +264,16 @@ The following example prompts show how you can interact with the VEOS MCP server
 <details>
 <summary><b>System Modification</b></summary>
 
-- **veos_get_veos_data_model_and_modify_schema**
-  - Title: Get general schema file describing the structure of VEOS osa data model and how the JSON modifications work.
-  - Description: Returns the path to the schema that describes the VEOS osa data model and the JSON command shapes accepted by `veos_simulation_system_modify`.
-  - Parameters: None
-  - Read-only: **true**
-
-- **veos_simulation_system_modify**
-  - Title: Modify the VEOS simulation system via a JSON file.
-  - Description: Applies modifications from a JSON file to a VEOS osa simulation system. Use `veos_get_veos_data_model_and_modify_schema` to get the modification schema first.
+- **veos_modify_system**
+  - Title: Modify Simulation System
+  - Description: Applies modifications from a JSON file to a VEOS osa simulation system. Use `veos_get_docs(topic="data_model")` to get the modification schema first.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to modify.
     - `modification_json_path` (string): Path to the JSON file containing the modifications.
   - Read-only: **false**
 
 - **veos_add_signal_connections**
-  - Title: Connect signals given a JSON file
+  - Title: Add Signal Connections
   - Description: Adds signal connections that are specified in a list within the JSON file to the given VEOS osa file. The signal references are the signal paths.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to modify.
@@ -299,7 +281,7 @@ The following example prompts show how you can interact with the VEOS MCP server
   - Read-only: **false**
 
 - **veos_remove_signal_connections**
-  - Title: Disconnect signals given in a JSON file
+  - Title: Remove Signal Connections
   - Description: Removes signal connections that are specified in a list within the JSON file from the given VEOS osa file. The signal references are the signal paths.
   - Parameters:
     - `osa_path` (string): Path to the osa simulation model file to modify.
@@ -310,13 +292,13 @@ The following example prompts show how you can interact with the VEOS MCP server
 
 ## Adding MCP Tools
 
-MCP tools are saved in `src/veos_mcp/tools/` and registered with a shared FastMCP instance that is imported from the `veos_mcp.runtime` module.
+MCP tools are saved in `src/veos_mcp/tools/` and registered with a shared `MCPServer` instance that is imported from the `veos_mcp.runtime` module.
 
 To add an MCP tool, perform the following steps:
 
 1. Add the tool implementation to an existing module in `src/veos_mcp/tools/` or create a new module there.
-2. Register the tool with the shared `FastMCP` instance by using `@mcp.tool(...)`. Provide a clear tool name, title, and description, and use `ToolAnnotations` to describe whether the tool is read-only, destructive, idempotent, or open-world.
-3. Use `get_cli().run_sim(...)` or `get_cli().run_model(...)` to define VEOS CLI operations.
+2. Register the tool with the shared `MCPServer` instance by using `@mcp.tool(...)`. Provide a clear tool name, title, and description, and use `ToolAnnotations` to describe whether the tool is read-only, destructive, idempotent, or open-world.
+3. Use `get_cli().run_sim(...)`, `get_cli().run_model(...)`, `get_cli().run_build(...)`, or `get_cli().run_target(...)` to define VEOS CLI operations.
 4. If you create a new tool module, import it from `src/veos_mcp/tools/__init__.py`:
 
     ```python

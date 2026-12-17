@@ -22,8 +22,7 @@ class CliCommandResult(BaseModel):
     exit_code: int | None = Field(serialization_alias="ExitCode")
     code: CommandResultCode = Field(serialization_alias="Code")
     stdout: str = Field(serialization_alias="Stdout")
-    stdout_bytes: bytes = Field(default=b"", exclude=True, repr=False)
     stderr: str = Field(serialization_alias="Stderr")
 
     def to_structured_content(self) -> dict[str, Any]:
-        return self.model_dump(by_alias=True, exclude={"stdout_bytes"}, mode="json")
+        return self.model_dump(by_alias=True, mode="json")

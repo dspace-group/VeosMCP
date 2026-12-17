@@ -14,9 +14,9 @@ from veos_mcp import runtime
 from veos_mcp.models.cli_command_result import CliCommandResult, CommandResultCode
 from veos_mcp.tools.sim_control import (
     veos_apply_config,
+    veos_get_status,
     veos_load,
     veos_start,
-    veos_status_info,
     veos_stop,
 )
 
@@ -24,7 +24,7 @@ from veos_mcp.tools.sim_control import (
 @pytest.mark.parametrize(
     ("tool_func", "tool_name", "expected_call", "payload"),
     [
-        (veos_status_info, "veos_status_info", ("info",), {}),
+        (veos_get_status, "veos_get_status", ("info",), {}),
         (veos_load, "veos_load", ("load", "model.osa"), {"osa_path": "model.osa"}),
         (veos_start, "veos_start", ("start",), {}),
         (veos_stop, "veos_stop", ("stop",), {}),
@@ -43,7 +43,6 @@ def test_sim_control_tools_invoke_veos_sim_and_return_structured_content(
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="ok",
-            stdout_bytes=b"ok",
             stderr="",
         )
     )
@@ -61,8 +60,8 @@ def test_sim_control_tools_invoke_veos_sim_and_return_structured_content(
     ("tool_func", "tool_name", "expected_call", "payload", "expected_message"),
     [
         (
-            veos_status_info,
-            "veos_status_info",
+            veos_get_status,
+            "veos_get_status",
             ("info",),
             {},
             "Failed to get VEOS status info.",
@@ -104,7 +103,6 @@ def test_sim_control_tools_return_error_response_on_cli_failure(
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )
@@ -126,7 +124,6 @@ def test_tool_veos_apply_config_invokes_veos_sim_with_all_supported_arguments(mo
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="configured",
-            stdout_bytes=b"configured",
             stderr="",
         )
     )
@@ -161,7 +158,6 @@ def test_tool_veos_apply_config_uses_default_command_without_optional_arguments(
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="configured",
-            stdout_bytes=b"configured",
             stderr="",
         )
     )
@@ -182,7 +178,6 @@ def test_tool_veos_apply_config_returns_error_response_on_cli_failure(monkeypatc
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="invalid config",
         )
     )

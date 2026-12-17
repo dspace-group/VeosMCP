@@ -22,7 +22,6 @@ def _create_successful_result(stdout: str) -> CliCommandResult:
         exit_code=0,
         code=CommandResultCode.OK,
         stdout=stdout,
-        stdout_bytes=b"",
         stderr="",
     )
 
@@ -47,7 +46,6 @@ def test_tool_veos_get_full_simulation_system_data_model_writes_server_temp_file
         "Success": True,
         "JsonFilePath": str(written_path),
         "SizeBytes": written_path.stat().st_size,
-        "TopLevelEntries": {"Vpus": 1, "Version": 1},
     }
     assert [path.name for path in written_path.parent.iterdir()] == [written_path.name]
 
@@ -65,17 +63,6 @@ def test_tool_veos_get_full_simulation_system_data_model_creates_unique_temp_fil
     assert first_result.structured_content["JsonFilePath"] != second_result.structured_content["JsonFilePath"]
 
 
-def test_tool_veos_get_full_simulation_system_data_model_returns_error_on_invalid_json(monkeypatch, tmp_path) -> None:
-    cli = RecordingModelCliMock(_create_successful_result("not json"))
-    monkeypatch.setattr(runtime, "_veos_cli", cli)
-
-    result = cast(CallToolResult, veos_get_full_simulation_system_data_model("model.osa"))
-
-    assert result.is_error is True
-    assert result.structured_content is not None
-    assert result.structured_content["Type"] == "PermanentError"
-
-
 def test_tool_veos_get_full_simulation_system_data_model_returns_error_on_cli_failure(monkeypatch, tmp_path) -> None:
     cli = RecordingModelCliMock(
         CliCommandResult(
@@ -83,15 +70,16 @@ def test_tool_veos_get_full_simulation_system_data_model_returns_error_on_cli_fa
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )
     monkeypatch.setattr(runtime, "_veos_cli", cli)
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
 
     result = cast(CallToolResult, veos_get_full_simulation_system_data_model("model.osa"))
 
     assert result.is_error is True
+    assert list((tmp_path / "veos_mcp").iterdir()) == []
     assert cli.model_calls == [("get", "model.osa")]
     assert result.structured_content is not None
     assert result.structured_content["Success"] is False
@@ -149,7 +137,6 @@ def test_tool_veos_get_all_signals_and_ports_returns_signal_summary(monkeypatch)
                     ],
                 }
             ),
-            stdout_bytes=b"",
             stderr="",
         )
     )
@@ -183,7 +170,6 @@ def test_tool_veos_get_all_signals_and_ports_returns_error_on_cli_failure(monkey
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )

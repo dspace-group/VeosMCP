@@ -45,7 +45,6 @@ def test_system_modification_tools_invoke_veos_model_and_return_structured_conte
             exit_code=0,
             code=CommandResultCode.OK,
             stdout="edited",
-            stdout_bytes=b"edited",
             stderr="",
         )
     )
@@ -89,7 +88,6 @@ def test_system_modification_tools_return_error_response_on_cli_failure(
             exit_code=1,
             code=CommandResultCode.PROCESS_FAILED,
             stdout="",
-            stdout_bytes=b"",
             stderr="failed",
         )
     )
