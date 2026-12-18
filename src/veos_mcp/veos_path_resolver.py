@@ -6,7 +6,7 @@ from pathlib import Path
 from veos_mcp.veos_installation import VeosInstallation
 
 _WINDOWS_INSTALLATION_REFERENCE = "dSPACE.InstallationManager.API, Version=2.0.0.0, Culture=neutral, PublicKeyToken=f9604847d8afbfbb"
-_REQUESTED_VERSION_PATTERN = re.compile(r"^\s*(?P<year>\d{2}|\d{4})[.\-_ ]?(?P<release>[12abAB])\s*$")
+_REQUESTED_VERSION_PATTERN = re.compile(r"^\s*(?P<year>\d{2}|\d{4})[-_ ]?(?P<release>[abAB])\s*$")
 _DISPLAY_NAME_PATTERN = re.compile(
     r"^dSPACE\s+VEOS\s+(?P<year>\d{4})-(?P<release>[AB])$",
     re.IGNORECASE,
@@ -22,10 +22,6 @@ def _normalize_release(release: str | None) -> str | None:
     if release is None:
         return None
     normalized = release.upper()
-    if normalized == "1":
-        return "A"
-    if normalized == "2":
-        return "B"
     if normalized in _RELEASE_ORDER:
         return normalized
     raise ValueError(f"Unsupported VEOS release suffix: {release}")
@@ -42,7 +38,7 @@ def _parse_requested_version(veos_version: str | None) -> tuple[int, str | None]
 
     match = _REQUESTED_VERSION_PATTERN.fullmatch(veos_version)
     if match is None:
-        raise ValueError("Invalid VEOS version format. Use values like '26.1', '26.2', '2026-A', or '2026-B'.")
+        raise ValueError("Invalid VEOS version format. Use values like '26-A', '26-B', '2026-A', or '2026-B'.")
 
     return (
         _normalize_year(match.group("year")),
