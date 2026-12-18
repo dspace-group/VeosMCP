@@ -65,7 +65,7 @@ def test_tool_veos_get_docs_hsil_returns_schema_path_and_guidance(monkeypatch, t
     assert "$hsil-simulation-configuration-version" in text
 
 
-@pytest.mark.parametrize(("year", "release"), [(2026, "B"), (2027, "A")])
+@pytest.mark.parametrize(("year", "release"), [(2026, "B"), (2027, "B")])
 def test_tool_veos_get_docs_build_import_config_returns_schema_for_supported_versions(
     monkeypatch,
     tmp_path: Path,

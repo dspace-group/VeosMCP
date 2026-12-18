@@ -95,7 +95,7 @@ The VEOS MCP server supports the following arguments. They can be provided in th
 
 | Argument | Description |
 |--------|-------------|
-| `--veos-version <VEOS_VERSION>` | Lets you target a specific VEOS installation by version. The following version formats are supported: `26.1`, `26-A`, `26.2`, `26-B`, `2026-A`, and `2026-B`. |
+| `--veos-version <VEOS_VERSION>` | Lets you target a specific VEOS installation by version. The following version formats are supported: `26-A`, `26-B`, `2026-A`, and `2026-B`. |
 | `--veos-bin-path <PATH>` | Lets you target a specific VEOS installation by providing its `/bin` folder.  |
 
 If these arguments are not provided, the VEOS MCP server uses the newest installed VEOS version.
